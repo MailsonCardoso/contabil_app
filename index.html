@@ -200,93 +200,105 @@
 <body class="bg-[#07080d] text-slate-50 min-h-screen flex justify-center selection:bg-violet-500/30">
 
   <!-- ==================== TELA DE LOGIN / CADASTRO (FIREBASE AUTH) ==================== -->
-  <div id="loginScreen" class="fixed inset-0 z-50 bg-[#0b0c12] flex items-center justify-center p-6 overflow-y-auto">
-    <button type="button" onclick="toggleTheme()" title="Alternar fundo escuro / branco"
-      class="absolute top-5 right-5 w-9 h-9 rounded-full bg-[#13141d] border border-white/[0.08] flex items-center justify-center text-slate-400 hover:text-white active:scale-90 transition">
-      <i class="theme-toggle-icon fa-regular fa-sun text-xs"></i>
-    </button>
+  <div id="loginScreen" class="fixed inset-0 z-50 bg-[#0b0c12] flex flex-col justify-between p-5 sm:p-8 overflow-y-auto">
+    <div class="flex items-center justify-between w-full max-w-[420px] mx-auto pt-1">
+      <span class="text-[11px] font-bold uppercase tracking-widest text-slate-500">Acesso Seguro</span>
+      <button type="button" onclick="toggleTheme()" title="Alternar fundo escuro / branco"
+        class="w-10 h-10 rounded-full bg-[#13141d] border border-white/[0.08] flex items-center justify-center text-slate-400 hover:text-white active:scale-90 transition">
+        <i class="theme-toggle-icon fa-regular fa-sun text-sm"></i>
+      </button>
+    </div>
 
-    <div class="w-full max-w-[330px] space-y-6 anim-fade">
-      <div class="flex flex-col items-center space-y-2 text-center">
-        <div class="w-12 h-12 rounded-2xl hero-gradient keep-white text-white flex items-center justify-center text-lg font-bold shadow-lg shadow-violet-600/25">
+    <div class="w-full max-w-[420px] mx-auto my-auto py-6 space-y-6 anim-fade">
+      <div class="flex flex-col items-center space-y-2.5 text-center">
+        <div class="w-16 h-16 rounded-3xl hero-gradient keep-white text-white flex items-center justify-center text-2xl font-bold shadow-xl shadow-violet-600/30">
           <i class="fa-solid fa-wallet"></i>
         </div>
-        <h1 class="text-2xl font-extrabold tracking-tight pt-1 text-white">FluxoPro</h1>
-        <p id="authSubtitle" class="text-xs text-slate-400">Entre na sua conta para acessar seus dados</p>
+        <h1 class="text-3xl font-extrabold tracking-tight pt-1 text-white">FluxoPro</h1>
+        <p id="authSubtitle" class="text-sm text-slate-400">Entre na sua conta para acessar seus dados</p>
       </div>
 
       <!-- Carregando sessão -->
-      <div id="authLoading" class="py-10 flex flex-col items-center justify-center gap-3">
-        <div class="w-7 h-7 rounded-full border-2 border-violet-500 border-t-transparent animate-spin"></div>
-        <p class="text-xs text-slate-400">Verificando acesso...</p>
+      <div id="authLoading" class="py-12 flex flex-col items-center justify-center gap-3">
+        <div class="w-8 h-8 rounded-full border-2 border-violet-500 border-t-transparent animate-spin"></div>
+        <p class="text-sm text-slate-400">Verificando acesso...</p>
       </div>
 
       <!-- Cartão de Login / Cadastro -->
-      <div id="authCard" class="hidden surface-card rounded-3xl p-5 space-y-4">
-        <div class="grid grid-cols-2 gap-1.5 p-1 rounded-2xl bg-[#0b0c12] border border-white/[0.06]">
+      <div id="authCard" class="hidden surface-card rounded-[28px] p-6 sm:p-7 space-y-5 shadow-2xl">
+        <div class="grid grid-cols-2 gap-2 p-1.5 rounded-2xl bg-[#0b0c12] border border-white/[0.06]">
           <button type="button" id="tabAuthLogin" onclick="setAuthMode('login')"
-            class="py-2 rounded-xl text-xs font-bold hero-gradient keep-white text-white transition">Entrar</button>
+            class="py-2.5 rounded-xl text-sm font-bold hero-gradient keep-white text-white transition">Entrar</button>
           <button type="button" id="tabAuthRegister" onclick="setAuthMode('register')"
-            class="py-2 rounded-xl text-xs font-semibold text-slate-400 transition">Criar conta</button>
+            class="py-2.5 rounded-xl text-sm font-semibold text-slate-400 transition">Criar conta</button>
         </div>
 
-        <form onsubmit="handleAuthSubmit(event)" class="space-y-3" autocomplete="on">
+        <form onsubmit="handleAuthSubmit(event)" class="space-y-4" autocomplete="on">
           <div id="authNameWrap" class="hidden">
-            <label for="authName" class="block text-[11px] font-semibold text-slate-400 mb-1">Seu nome</label>
-            <input id="authName" name="name" type="text" autocomplete="name" placeholder="Ex: Mailson Cardoso"
-              class="w-full px-3.5 py-2.5 rounded-2xl bg-[#0b0c12] border border-white/[0.08] text-xs font-medium text-white placeholder-slate-500 outline-none focus:border-violet-500" />
+            <label for="authName" class="block text-xs font-bold text-slate-300 mb-1.5">Seu nome</label>
+            <div class="relative">
+              <i class="fa-regular fa-user text-slate-500 text-sm absolute left-4 top-1/2 -translate-y-1/2"></i>
+              <input id="authName" name="name" type="text" autocomplete="name" placeholder="Ex: Mailson Cardoso"
+                class="w-full pl-11 pr-4 py-3.5 rounded-2xl bg-[#0b0c12] border border-white/[0.08] text-base font-medium text-white placeholder-slate-500 outline-none focus:border-violet-500 transition" />
+            </div>
           </div>
 
           <div>
-            <label for="authEmail" class="block text-[11px] font-semibold text-slate-400 mb-1">E-mail</label>
-            <input id="authEmail" name="email" type="email" required autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="seu@email.com"
-              class="w-full px-3.5 py-2.5 rounded-2xl bg-[#0b0c12] border border-white/[0.08] text-xs font-medium text-white placeholder-slate-500 outline-none focus:border-violet-500" />
+            <label for="authEmail" class="block text-xs font-bold text-slate-300 mb-1.5">E-mail</label>
+            <div class="relative">
+              <i class="fa-regular fa-envelope text-slate-500 text-sm absolute left-4 top-1/2 -translate-y-1/2"></i>
+              <input id="authEmail" name="email" type="email" required autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="seu@email.com"
+                class="w-full pl-11 pr-4 py-3.5 rounded-2xl bg-[#0b0c12] border border-white/[0.08] text-base font-medium text-white placeholder-slate-500 outline-none focus:border-violet-500 transition" />
+            </div>
           </div>
 
           <div>
-            <label for="authPassword" class="block text-[11px] font-semibold text-slate-400 mb-1">Senha</label>
-            <input id="authPassword" name="password" type="password" required minlength="6" autocomplete="current-password" placeholder="Mínimo 6 caracteres"
-              class="w-full px-3.5 py-2.5 rounded-2xl bg-[#0b0c12] border border-white/[0.08] text-xs font-medium text-white placeholder-slate-500 outline-none focus:border-violet-500" />
+            <div class="flex items-center justify-between mb-1.5">
+              <label for="authPassword" class="block text-xs font-bold text-slate-300">Senha</label>
+              <button type="button" id="forgotWrap" onclick="handlePasswordReset()"
+                class="text-xs font-semibold text-violet-400 hover:underline">
+                Esqueci minha senha
+              </button>
+            </div>
+            <div class="relative">
+              <i class="fa-solid fa-lock text-slate-500 text-sm absolute left-4 top-1/2 -translate-y-1/2"></i>
+              <input id="authPassword" name="password" type="password" required minlength="6" autocomplete="current-password" placeholder="Mínimo 6 caracteres"
+                class="w-full pl-11 pr-12 py-3.5 rounded-2xl bg-[#0b0c12] border border-white/[0.08] text-base font-medium text-white placeholder-slate-500 outline-none focus:border-violet-500 transition" />
+              <button type="button" onclick="togglePasswordVisibility()" aria-label="Mostrar ou ocultar senha"
+                class="w-10 h-10 flex items-center justify-center text-slate-400 hover:text-white absolute right-1.5 top-1/2 -translate-y-1/2">
+                <i id="passwordEyeIcon" class="fa-regular fa-eye text-sm"></i>
+              </button>
+            </div>
           </div>
 
-          <div class="flex items-center justify-between pt-0.5">
-            <label class="inline-flex items-center gap-2 cursor-pointer select-none">
-              <input id="rememberEmailCheck" type="checkbox" checked class="w-3.5 h-3.5 rounded accent-violet-500" />
-              <span class="text-[11px] font-medium text-slate-400">Lembrar meu e-mail</span>
+          <div id="rememberWrap" class="flex items-center justify-between pt-0.5">
+            <label class="inline-flex items-center gap-2.5 cursor-pointer select-none">
+              <input id="rememberAccessCheck" type="checkbox" checked class="w-4 h-4 accent-violet-500 rounded" />
+              <span class="text-xs font-medium text-slate-300">Lembrar acesso / Face ID</span>
             </label>
-            <span class="text-[10px] font-semibold text-emerald-400 flex items-center gap-1">
-              <i class="fa-solid fa-fingerprint"></i> Face ID / Digital
-            </span>
           </div>
 
-          <p id="authFeedback" class="hidden text-[11px] font-semibold px-1"></p>
+          <p id="authFeedback" class="hidden text-xs font-semibold px-1"></p>
 
           <button type="submit" id="authSubmitBtn"
-            class="w-full py-3 rounded-2xl hero-gradient keep-white text-white text-xs font-bold shadow-lg shadow-violet-600/20 active:scale-[0.98] transition">
+            class="w-full py-4 rounded-2xl hero-gradient keep-white text-white text-sm font-extrabold shadow-xl shadow-violet-600/25 active:scale-[0.98] transition mt-1">
             Entrar
           </button>
         </form>
-
-        <div id="forgotWrap" class="text-center pt-0.5">
-          <button type="button" onclick="handlePasswordReset()"
-            class="text-[11px] font-semibold text-violet-400 hover:underline">
-            Esqueci minha senha
-          </button>
-        </div>
       </div>
 
       <div id="pwaLoginInstallWrap" class="flex justify-center">
         <button type="button" onclick="triggerPWAInstall()"
-          class="inline-flex items-center gap-2 px-4 py-2 rounded-full surface-card text-[11px] font-bold text-violet-400 active:scale-95 transition">
-          <i class="fa-solid fa-download text-[10px]"></i>
+          class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full surface-card text-xs font-bold text-violet-400 active:scale-95 transition">
+          <i class="fa-solid fa-download text-xs"></i>
           <span>Instalar aplicativo no celular</span>
         </button>
       </div>
-
-      <p class="text-center text-[11px] font-medium text-slate-400 pt-1">
-        Criado por <span class="font-bold text-slate-300">Mailson Cardoso</span>
-      </p>
     </div>
+
+    <p class="text-center text-xs font-medium text-slate-400 pb-2">
+      Criado por <span class="font-bold text-slate-300">Mailson Cardoso</span>
+    </p>
   </div>
 
   <!-- ==================== SHELL PRINCIPAL MOBILE ==================== -->
@@ -316,14 +328,9 @@
             <i class="theme-toggle-icon fa-regular fa-sun text-[11px]"></i>
           </button>
 
-          <button type="button" id="biometricLockBtn" onclick="toggleBiometricLock()" title="Ativar / Desativar bloqueio por Face ID / Digital"
+          <button type="button" id="accountBtn" onclick="openAccountModal()" title="Minha Conta"
             class="w-8 h-8 rounded-full bg-[#13141d] border border-white/[0.08] flex items-center justify-center text-slate-400 hover:text-white active:scale-90 transition">
-            <i class="fa-solid fa-fingerprint text-[11px]"></i>
-          </button>
-
-          <button type="button" id="logoutBtn" onclick="logout()" title="Sair da conta"
-            class="w-8 h-8 rounded-full bg-[#13141d] border border-white/[0.08] flex items-center justify-center text-slate-400 hover:text-white active:scale-90 transition">
-            <i class="fa-solid fa-right-from-bracket text-[11px]"></i>
+            <i class="fa-regular fa-user text-[11px]"></i>
           </button>
         </div>
       </div>
@@ -901,24 +908,43 @@
     </div>
   </div>
 
-  <!-- ==================== MODAL: BLOQUEIO BIOMÉTRICO (FACE ID / DIGITAL) ==================== -->
-  <div id="biometricGateModal" class="hidden fixed inset-0 z-[55] bg-[#0b0c12]/95 backdrop-blur-xl flex items-center justify-center p-6">
-    <div class="w-full max-w-[310px] surface-card rounded-3xl p-6 text-center space-y-4 anim-fade">
-      <div class="w-16 h-16 rounded-3xl hero-gradient keep-white text-white flex items-center justify-center mx-auto text-2xl shadow-lg shadow-violet-600/30">
-        <i class="fa-solid fa-fingerprint"></i>
+  <!-- ==================== MODAL: MINHA CONTA ==================== -->
+  <div id="accountModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-end justify-center">
+    <div class="w-full max-w-[440px] surface-card rounded-t-3xl p-5 space-y-4 anim-slide-up">
+      <div class="w-10 h-1 rounded-full bg-slate-500/40 mx-auto"></div>
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="w-11 h-11 rounded-2xl hero-gradient keep-white text-white flex items-center justify-center text-base font-bold shrink-0 shadow">
+            <i class="fa-solid fa-user-shield"></i>
+          </div>
+          <div class="min-w-0">
+            <h3 id="accountUserName" class="text-sm font-extrabold text-white truncate">Minha Conta</h3>
+            <p id="accountUserEmail" class="text-xs text-slate-400 truncate">usuario@email.com</p>
+          </div>
+        </div>
+        <button type="button" onclick="closeAccountModal()" class="w-8 h-8 rounded-full bg-white/5 flex items-center justify-center text-slate-400">
+          <i class="fa-solid fa-xmark text-xs"></i>
+        </button>
       </div>
-      <div>
-        <h3 class="text-base font-extrabold text-white">FluxoPro Protegido</h3>
-        <p id="biometricGateEmail" class="text-xs text-slate-400 mt-1">Confirme sua biometria para continuar</p>
+
+      <div class="p-4 rounded-2xl bg-[#0b0c12] border border-white/[0.06] flex items-start gap-2.5">
+        <i class="fa-solid fa-fingerprint text-emerald-400 text-sm mt-0.5"></i>
+        <p class="text-[11px] text-slate-400 leading-relaxed">
+          Sua sessão permanece conectada automaticamente neste aparelho enquanto você não sair da conta.
+        </p>
       </div>
-      <button type="button" onclick="verifyBiometricUnlock()"
-        class="w-full py-3 rounded-2xl hero-gradient keep-white text-white text-xs font-bold shadow-lg shadow-violet-600/20 active:scale-95 transition">
-        Desbloquear com Face ID / Digital
-      </button>
-      <button type="button" onclick="logoutFromBiometricGate()"
-        class="text-[11px] font-semibold text-slate-400 hover:text-white">
-        Entrar com outra conta
-      </button>
+
+      <div class="grid grid-cols-2 gap-2.5 pt-1">
+        <button type="button" onclick="closeAccountModal()"
+          class="py-3 rounded-2xl bg-white/5 text-xs font-bold text-slate-300">
+          Fechar
+        </button>
+        <button type="button" onclick="closeAccountModal(); logout();"
+          class="py-3 rounded-2xl bg-rose-600 keep-white text-white text-xs font-bold flex items-center justify-center gap-1.5">
+          <i class="fa-solid fa-right-from-bracket text-[11px]"></i>
+          <span>Sair da conta</span>
+        </button>
+      </div>
     </div>
   </div>
 
@@ -965,8 +991,6 @@
     // ==================== CONSTANTES & ESTADO GLOBAL ====================
     const THEME_KEY = 'fluxopro_theme_v1';
     const REMEMBER_EMAIL_KEY = 'fluxopro_remember_email_v1';
-    const BIOMETRIC_CRED_KEY = 'fluxopro_bio_cred_v1';
-    const BIOMETRIC_USER_KEY = 'fluxopro_bio_user_v1';
     const LOCAL_BACKUP_PREFIX = 'fluxopro_backup_uid_';
 
     const CATEGORY_COLORS = ['#f97316', '#3b82f6', '#8b5cf6', '#ec4899', '#10b981', '#06b6d4', '#eab308', '#f43f5e'];
@@ -998,7 +1022,6 @@
     let selectedNewCatColor = CATEGORY_COLORS[0];
     let deferredInstallPrompt = null;
     let isPWAInstalled = false;
-    let biometricUnlockedThisSession = false;
 
     const nowInit = new Date();
     let selectedYear = nowInit.getFullYear();
@@ -1125,12 +1148,34 @@
     }
 
     // ==================== AUTENTICAÇÃO (FIREBASE) ====================
+    function togglePasswordVisibility() {
+      const inp = document.getElementById('authPassword');
+      const eye = document.getElementById('passwordEyeIcon');
+      if (!inp) return;
+      const show = inp.type === 'password';
+      inp.type = show ? 'text' : 'password';
+      if (eye) eye.className = show ? 'fa-regular fa-eye-slash text-sm' : 'fa-regular fa-eye text-sm';
+    }
+
+    function openAccountModal() {
+      if (currentUser) {
+        document.getElementById('accountUserName').textContent = currentUser.displayName || 'Minha Conta';
+        document.getElementById('accountUserEmail').textContent = currentUser.email || '';
+      }
+      document.getElementById('accountModal').classList.remove('hidden');
+    }
+
+    function closeAccountModal() {
+      document.getElementById('accountModal').classList.add('hidden');
+    }
+
     function setAuthMode(mode) {
       authMode = mode;
       hideAuthFeedback();
       const isReg = mode === 'register';
       document.getElementById('authNameWrap').classList.toggle('hidden', !isReg);
       document.getElementById('forgotWrap').classList.toggle('hidden', isReg);
+      document.getElementById('rememberWrap').classList.toggle('hidden', isReg);
       document.getElementById('authSubtitle').textContent = isReg
         ? 'Crie sua conta individual gratuita'
         : 'Entre na sua conta para acessar seus dados';
@@ -1140,11 +1185,11 @@
       const tabLogin = document.getElementById('tabAuthLogin');
       const tabReg = document.getElementById('tabAuthRegister');
       if (isReg) {
-        tabReg.className = 'py-2 rounded-xl text-xs font-bold hero-gradient keep-white text-white transition';
-        tabLogin.className = 'py-2 rounded-xl text-xs font-semibold text-slate-400 transition';
+        tabReg.className = 'py-2.5 rounded-xl text-sm font-bold hero-gradient keep-white text-white transition';
+        tabLogin.className = 'py-2.5 rounded-xl text-sm font-semibold text-slate-400 transition';
       } else {
-        tabLogin.className = 'py-2 rounded-xl text-xs font-bold hero-gradient keep-white text-white transition';
-        tabReg.className = 'py-2 rounded-xl text-xs font-semibold text-slate-400 transition';
+        tabLogin.className = 'py-2.5 rounded-xl text-sm font-bold hero-gradient keep-white text-white transition';
+        tabReg.className = 'py-2.5 rounded-xl text-sm font-semibold text-slate-400 transition';
       }
     }
 
@@ -1152,7 +1197,7 @@
       const el = document.getElementById('authFeedback');
       if (!el) return;
       el.textContent = msg;
-      el.className = `text-[11px] font-semibold px-1 ${isSuccess ? 'text-emerald-400' : 'text-rose-400'}`;
+      el.className = `text-xs font-semibold px-1 ${isSuccess ? 'text-emerald-400' : 'text-rose-400'}`;
       el.classList.remove('hidden');
     }
 
@@ -1184,15 +1229,15 @@
       const email = document.getElementById('authEmail').value.trim();
       const password = document.getElementById('authPassword').value;
       const nome = document.getElementById('authName').value.trim();
-      const rememberEmail = document.getElementById('rememberEmailCheck')?.checked;
       const btn = document.getElementById('authSubmitBtn');
 
       btn.disabled = true;
       btn.textContent = authMode === 'register' ? 'Criando conta...' : 'Entrando...';
 
       try {
+        const remember = document.getElementById('rememberAccessCheck')?.checked;
         try {
-          if (rememberEmail && email) localStorage.setItem(REMEMBER_EMAIL_KEY, email);
+          if (remember && email) localStorage.setItem(REMEMBER_EMAIL_KEY, email);
           else localStorage.removeItem(REMEMBER_EMAIL_KEY);
         } catch {}
 
@@ -1202,7 +1247,6 @@
             return;
           }
           const cred = await createUserWithEmailAndPassword(auth, email, password);
-          biometricUnlockedThisSession = true;
           try {
             await updateProfile(cred.user, { displayName: nome });
           } catch (profErr) {
@@ -1223,7 +1267,6 @@
           showToast(`Bem-vindo(a), ${nome}!`);
         } else {
           await signInWithEmailAndPassword(auth, email, password);
-          biometricUnlockedThisSession = true;
         }
       } catch (err) {
         console.error('Auth error:', err);
@@ -2317,132 +2360,16 @@
       document.getElementById('pwaInstallModal').classList.add('hidden');
     }
 
-    // ==================== BIOMETRIA NATIVA (FACE ID / DIGITAL) ====================
-    function bufToBase64Url(buf) {
-      const bytes = new Uint8Array(buf);
-      let str = '';
-      for (let i = 0; i < bytes.byteLength; i++) str += String.fromCharCode(bytes[i]);
-      return btoa(str).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-    }
-
-    function base64UrlToBuf(b64) {
-      const pad = b64.length % 4 === 0 ? '' : '='.repeat(4 - (b64.length % 4));
-      const str = atob(b64.replace(/-/g, '+').replace(/_/g, '/') + pad);
-      const bytes = new Uint8Array(str.length);
-      for (let i = 0; i < str.length; i++) bytes[i] = str.charCodeAt(i);
-      return bytes.buffer;
-    }
-
-    function hasBiometricEnabledForUser(uid) {
-      try {
-        return Boolean(localStorage.getItem(BIOMETRIC_CRED_KEY) && localStorage.getItem(BIOMETRIC_USER_KEY) === uid);
-      } catch {
-        return false;
-      }
-    }
-
-    function updateBiometricBtnUI() {
-      const btn = document.getElementById('biometricLockBtn');
-      if (!btn || !currentUser) return;
-      const active = hasBiometricEnabledForUser(currentUser.uid);
-      btn.classList.toggle('text-emerald-400', active);
-      btn.classList.toggle('text-slate-400', !active);
-    }
-
-    async function toggleBiometricLock() {
-      if (!currentUser) return;
-      if (hasBiometricEnabledForUser(currentUser.uid)) {
-        try {
-          localStorage.removeItem(BIOMETRIC_CRED_KEY);
-          localStorage.removeItem(BIOMETRIC_USER_KEY);
-        } catch {}
-        updateBiometricBtnUI();
-        showToast('Bloqueio por biometria desativado.');
-        return;
-      }
-
-      if (!window.PublicKeyCredential) {
-        showToast('Use o gerenciador de senhas do celular para Face ID / Digital.');
-        return;
-      }
-
-      try {
-        const challenge = crypto.getRandomValues(new Uint8Array(32));
-        const userIdBytes = new TextEncoder().encode(currentUser.uid);
-        const credential = await navigator.credentials.create({
-          publicKey: {
-            challenge,
-            rp: { name: 'FluxoPro', id: window.location.hostname },
-            user: {
-              id: userIdBytes,
-              name: currentUser.email || 'usuario@fluxopro',
-              displayName: currentUser.displayName || currentUser.email || 'Usuário FluxoPro'
-            },
-            pubKeyCredParams: [
-              { type: 'public-key', alg: -7 },
-              { type: 'public-key', alg: -257 }
-            ],
-            authenticatorSelection: {
-              authenticatorAttachment: 'platform',
-              userVerification: 'required'
-            },
-            timeout: 60000
-          }
-        });
-
-        if (credential) {
-          localStorage.setItem(BIOMETRIC_CRED_KEY, bufToBase64Url(credential.rawId));
-          localStorage.setItem(BIOMETRIC_USER_KEY, currentUser.uid);
-          biometricUnlockedThisSession = true;
-          updateBiometricBtnUI();
-          showToast('Face ID / Digital ativado neste aparelho!');
-        }
-      } catch (err) {
-        console.warn('Biometria não ativada:', err);
-        showToast('Não foi possível ativar biometria neste navegador.');
-      }
-    }
-
-    async function verifyBiometricUnlock() {
-      try {
-        const savedId = localStorage.getItem(BIOMETRIC_CRED_KEY);
-        if (!savedId || !window.PublicKeyCredential) {
-          biometricUnlockedThisSession = true;
-          document.getElementById('biometricGateModal').classList.add('hidden');
-          return;
-        }
-        const challenge = crypto.getRandomValues(new Uint8Array(32));
-        await navigator.credentials.get({
-          publicKey: {
-            challenge,
-            allowCredentials: [{ type: 'public-key', id: base64UrlToBuf(savedId) }],
-            userVerification: 'required',
-            timeout: 60000
-          }
-        });
-        biometricUnlockedThisSession = true;
-        document.getElementById('biometricGateModal').classList.add('hidden');
-        showToast('Desbloqueado!');
-      } catch {
-        showToast('Autenticação biométrica cancelada.');
-      }
-    }
-
-    async function logoutFromBiometricGate() {
-      document.getElementById('biometricGateModal').classList.add('hidden');
-      await logout();
-    }
-
     // ==================== EXPÕE FUNÇÕES PARA OS BOTÕES HTML ====================
     Object.assign(window, {
       toggleTheme,
+      togglePasswordVisibility,
+      openAccountModal,
+      closeAccountModal,
       setAuthMode,
       handleAuthSubmit,
       handlePasswordReset,
       logout,
-      toggleBiometricLock,
-      verifyBiometricUnlock,
-      logoutFromBiometricGate,
       switchTab,
       shiftMonth,
       toggleAllPeriods,
@@ -2488,7 +2415,9 @@
       const savedEmail = localStorage.getItem(REMEMBER_EMAIL_KEY);
       if (savedEmail) {
         const emailInput = document.getElementById('authEmail');
+        const remCheck = document.getElementById('rememberAccessCheck');
         if (emailInput) emailInput.value = savedEmail;
+        if (remCheck) remCheck.checked = true;
       }
     } catch {}
 
@@ -2498,27 +2427,16 @@
 
       if (user) {
         currentUser = user;
-        const logoutBtn = document.getElementById('logoutBtn');
-        if (logoutBtn) logoutBtn.title = `Sair (${user.email})`;
-        updateBiometricBtnUI();
         document.getElementById('loginScreen').classList.add('hidden');
         document.getElementById('appShell').classList.remove('hidden');
         startUserSync(user);
-
-        if (hasBiometricEnabledForUser(user.uid) && !biometricUnlockedThisSession) {
-          document.getElementById('biometricGateEmail').textContent = user.email || 'Confirme sua biometria';
-          document.getElementById('biometricGateModal').classList.remove('hidden');
-          verifyBiometricUnlock();
-        }
       } else {
         currentUser = null;
-        biometricUnlockedThisSession = false;
         if (unsubscribeUserDoc) {
           unsubscribeUserDoc();
           unsubscribeUserDoc = null;
         }
         appDB = structuredClone(DEFAULT_DB);
-        document.getElementById('biometricGateModal').classList.add('hidden');
         document.getElementById('appShell').classList.add('hidden');
         document.getElementById('loginScreen').classList.remove('hidden');
       }
