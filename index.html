@@ -153,6 +153,13 @@
       color: #475569 !important;
     }
 
+    body.light-theme header button.rounded-full,
+    body.light-theme #loginScreen button.rounded-full {
+      background-color: #f1f5f9 !important;
+      color: #1e293b !important;
+      border-color: #cbd5e1 !important;
+    }
+
     body.light-theme .border-white\/\[0\.06\],
     body.light-theme .border-white\/\[0\.07\],
     body.light-theme .border-white\/\[0\.08\],
@@ -202,9 +209,9 @@
   <!-- ==================== TELA DE LOGIN / CADASTRO (FIREBASE AUTH) ==================== -->
   <div id="loginScreen" class="fixed inset-0 z-50 bg-[#0b0c12] flex flex-col justify-between p-5 sm:p-8 overflow-y-auto">
     <div class="flex items-center justify-between w-full max-w-[420px] mx-auto pt-1">
-      <span class="text-[11px] font-bold uppercase tracking-widest text-slate-500">Acesso Seguro</span>
+      <span class="text-[11px] font-bold uppercase tracking-widest text-slate-400">Acesso Seguro</span>
       <button type="button" onclick="toggleTheme()" title="Alternar fundo escuro / branco"
-        class="w-10 h-10 rounded-full bg-[#13141d] border border-white/[0.08] flex items-center justify-center text-slate-400 hover:text-white active:scale-90 transition">
+        class="w-10 h-10 rounded-full bg-[#191b26] border border-white/[0.14] flex items-center justify-center text-slate-200 hover:text-white active:scale-90 transition shadow-sm">
         <i class="theme-toggle-icon fa-regular fa-sun text-sm"></i>
       </button>
     </div>
@@ -237,7 +244,7 @@
           <div id="authNameWrap" class="hidden">
             <label for="authName" class="block text-xs font-bold text-slate-300 mb-1.5">Seu nome</label>
             <div class="relative">
-              <i class="fa-regular fa-user text-slate-500 text-sm absolute left-4 top-1/2 -translate-y-1/2"></i>
+              <i class="fa-regular fa-user text-slate-400 text-sm absolute left-4 top-1/2 -translate-y-1/2"></i>
               <input id="authName" name="name" type="text" autocomplete="name" placeholder="Ex: Mailson Cardoso"
                 class="w-full pl-11 pr-4 py-3.5 rounded-2xl bg-[#0b0c12] border border-white/[0.08] text-base font-medium text-white placeholder-slate-500 outline-none focus:border-violet-500 transition" />
             </div>
@@ -246,7 +253,7 @@
           <div>
             <label for="authEmail" class="block text-xs font-bold text-slate-300 mb-1.5">E-mail</label>
             <div class="relative">
-              <i class="fa-regular fa-envelope text-slate-500 text-sm absolute left-4 top-1/2 -translate-y-1/2"></i>
+              <i class="fa-regular fa-envelope text-slate-400 text-sm absolute left-4 top-1/2 -translate-y-1/2"></i>
               <input id="authEmail" name="email" type="email" required autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="seu@email.com"
                 class="w-full pl-11 pr-4 py-3.5 rounded-2xl bg-[#0b0c12] border border-white/[0.08] text-base font-medium text-white placeholder-slate-500 outline-none focus:border-violet-500 transition" />
             </div>
@@ -261,11 +268,11 @@
               </button>
             </div>
             <div class="relative">
-              <i class="fa-solid fa-lock text-slate-500 text-sm absolute left-4 top-1/2 -translate-y-1/2"></i>
+              <i class="fa-solid fa-lock text-slate-400 text-sm absolute left-4 top-1/2 -translate-y-1/2"></i>
               <input id="authPassword" name="password" type="password" required minlength="6" autocomplete="current-password" placeholder="Mínimo 6 caracteres"
                 class="w-full pl-11 pr-12 py-3.5 rounded-2xl bg-[#0b0c12] border border-white/[0.08] text-base font-medium text-white placeholder-slate-500 outline-none focus:border-violet-500 transition" />
               <button type="button" onclick="togglePasswordVisibility()" aria-label="Mostrar ou ocultar senha"
-                class="w-10 h-10 flex items-center justify-center text-slate-400 hover:text-white absolute right-1.5 top-1/2 -translate-y-1/2">
+                class="w-10 h-10 flex items-center justify-center text-slate-300 hover:text-white absolute right-1.5 top-1/2 -translate-y-1/2">
                 <i id="passwordEyeIcon" class="fa-regular fa-eye text-sm"></i>
               </button>
             </div>
@@ -316,46 +323,46 @@
         </div>
 
         <!-- Ações do Topo -->
-        <div class="flex items-center gap-1.5 shrink-0">
+        <div class="flex items-center gap-2 shrink-0">
           <button type="button" id="pwaInstallBtn" onclick="triggerPWAInstall()" title="Instalar aplicativo"
-            class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full hero-gradient keep-white text-white text-[10px] font-bold active:scale-95 transition shadow-sm">
-            <i class="fa-solid fa-download text-[9px]"></i>
+            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full hero-gradient keep-white text-white text-[11px] font-bold active:scale-95 transition shadow-sm">
+            <i class="fa-solid fa-download text-[11px]"></i>
             <span>Instalar</span>
           </button>
 
           <button type="button" onclick="openHelpModal()" title="Guia de funções do sistema"
-            class="w-8 h-8 rounded-full bg-[#13141d] border border-white/[0.08] flex items-center justify-center text-slate-400 hover:text-white active:scale-90 transition">
-            <i class="fa-solid fa-question text-[11px]"></i>
+            class="w-9 h-9 rounded-full bg-[#191b26] border border-white/[0.14] flex items-center justify-center text-violet-300 hover:text-white active:scale-90 transition shadow-sm">
+            <i class="fa-solid fa-circle-question text-sm"></i>
           </button>
 
           <button type="button" onclick="toggleTheme()" title="Alternar fundo escuro / branco"
-            class="w-8 h-8 rounded-full bg-[#13141d] border border-white/[0.08] flex items-center justify-center text-slate-400 hover:text-white active:scale-90 transition">
-            <i class="theme-toggle-icon fa-regular fa-sun text-[11px]"></i>
+            class="w-9 h-9 rounded-full bg-[#191b26] border border-white/[0.14] flex items-center justify-center text-amber-300 hover:text-white active:scale-90 transition shadow-sm">
+            <i class="theme-toggle-icon fa-regular fa-sun text-sm"></i>
           </button>
 
           <button type="button" id="accountBtn" onclick="openAccountModal()" title="Minha Conta"
-            class="w-8 h-8 rounded-full bg-[#13141d] border border-white/[0.08] flex items-center justify-center text-slate-400 hover:text-white active:scale-90 transition">
-            <i class="fa-regular fa-user text-[11px]"></i>
+            class="w-9 h-9 rounded-full bg-[#191b26] border border-white/[0.14] flex items-center justify-center text-slate-200 hover:text-white active:scale-90 transition shadow-sm">
+            <i class="fa-solid fa-user text-sm"></i>
           </button>
         </div>
       </div>
 
       <!-- Seletor de Período (Mês / Todos) -->
       <div class="mt-2.5 flex items-center justify-between gap-2">
-        <div class="flex-1 flex items-center justify-between bg-[#13141d] border border-white/[0.08] rounded-full px-1.5 py-1">
-          <button type="button" onclick="shiftMonth(-1)" class="w-7 h-7 rounded-full flex items-center justify-center text-slate-400 active:scale-90 transition">
-            <i class="fa-solid fa-chevron-left text-[10px]"></i>
+        <div class="flex-1 flex items-center justify-between bg-[#161822] border border-white/[0.12] rounded-full px-1.5 py-1">
+          <button type="button" onclick="shiftMonth(-1)" class="w-8 h-8 rounded-full bg-white/[0.06] flex items-center justify-center text-slate-200 hover:text-white active:scale-90 transition">
+            <i class="fa-solid fa-chevron-left text-xs"></i>
           </button>
-          <button type="button" onclick="goToCurrentMonth()" id="periodLabel" class="text-xs font-bold text-white capitalize px-2 truncate">
+          <button type="button" onclick="goToCurrentMonth()" id="periodLabel" class="text-xs font-extrabold text-white capitalize px-2 truncate">
             Dezembro 2026
           </button>
-          <button type="button" onclick="shiftMonth(1)" class="w-7 h-7 rounded-full flex items-center justify-center text-slate-400 active:scale-90 transition">
-            <i class="fa-solid fa-chevron-right text-[10px]"></i>
+          <button type="button" onclick="shiftMonth(1)" class="w-8 h-8 rounded-full bg-white/[0.06] flex items-center justify-center text-slate-200 hover:text-white active:scale-90 transition">
+            <i class="fa-solid fa-chevron-right text-xs"></i>
           </button>
         </div>
 
         <button type="button" id="allPeriodsBtn" onclick="toggleAllPeriods()"
-          class="px-3 py-1.5 rounded-full bg-[#13141d] border border-white/[0.08] text-[11px] font-bold text-slate-400 active:scale-95 transition">
+          class="px-3.5 py-2 rounded-full bg-[#161822] border border-white/[0.12] text-[11px] font-bold text-slate-200 active:scale-95 transition">
           Todos
         </button>
       </div>
@@ -412,12 +419,12 @@
             class="surface-card accent-top-blue rounded-3xl p-4 text-left active:scale-[0.98] transition">
             <div class="flex items-center justify-between mb-3">
               <div class="flex items-center gap-2">
-                <div class="w-8 h-8 rounded-xl bg-blue-500/15 text-blue-400 flex items-center justify-center">
-                  <i class="fa-solid fa-arrow-down text-xs rotate-45"></i>
+                <div class="w-9 h-9 rounded-xl bg-blue-500/20 text-blue-400 flex items-center justify-center">
+                  <i class="fa-solid fa-arrow-down text-sm rotate-45"></i>
                 </div>
-                <span class="text-xs font-bold text-slate-300">Receitas</span>
+                <span class="text-xs font-bold text-slate-200">Receitas</span>
               </div>
-              <span class="text-slate-400 text-xs font-bold">+</span>
+              <span class="w-6 h-6 rounded-full bg-blue-500/15 text-blue-400 flex items-center justify-center text-xs font-extrabold">+</span>
             </div>
             <p id="cardIncome" class="text-lg font-extrabold text-blue-400 tracking-tight truncate">R$ 0,00</p>
             <p id="cardIncomeSub" class="text-[11px] text-slate-400 mt-0.5 truncate">0 entrada(s)</p>
@@ -430,12 +437,12 @@
             class="surface-card accent-top-orange rounded-3xl p-4 text-left active:scale-[0.98] transition">
             <div class="flex items-center justify-between mb-3">
               <div class="flex items-center gap-2">
-                <div class="w-8 h-8 rounded-xl bg-orange-500/15 text-orange-400 flex items-center justify-center">
-                  <i class="fa-solid fa-arrow-up text-xs rotate-45"></i>
+                <div class="w-9 h-9 rounded-xl bg-orange-500/20 text-orange-400 flex items-center justify-center">
+                  <i class="fa-solid fa-arrow-up text-sm rotate-45"></i>
                 </div>
-                <span class="text-xs font-bold text-slate-300">Despesas</span>
+                <span class="text-xs font-bold text-slate-200">Despesas</span>
               </div>
-              <span class="text-slate-400 text-xs font-bold">+</span>
+              <span class="w-6 h-6 rounded-full bg-orange-500/15 text-orange-400 flex items-center justify-center text-xs font-extrabold">+</span>
             </div>
             <p id="cardExpense" class="text-lg font-extrabold text-orange-400 tracking-tight truncate">R$ 0,00</p>
             <p id="cardExpenseSub" class="text-[11px] text-slate-400 mt-0.5 truncate">0 saída(s)</p>
@@ -449,7 +456,7 @@
         <div class="surface-card rounded-3xl p-4">
           <div class="flex items-center justify-between mb-3">
             <div class="flex items-center gap-2">
-              <i class="fa-solid fa-bullseye text-slate-400 text-xs"></i>
+              <i class="fa-solid fa-bullseye text-emerald-400 text-sm"></i>
               <h3 class="text-xs font-extrabold text-white">Orçamento do mês</h3>
             </div>
             <button type="button" onclick="switchTab('goals')" class="text-[11px] font-bold text-violet-400 hover:underline">
@@ -493,7 +500,7 @@
         <div class="surface-card rounded-3xl p-4">
           <div class="flex items-center justify-between mb-3">
             <div class="flex items-center gap-2">
-              <i class="fa-solid fa-chart-pie text-slate-400 text-xs"></i>
+              <i class="fa-solid fa-chart-pie text-violet-400 text-sm"></i>
               <h3 class="text-xs font-extrabold text-white">Para onde foi o dinheiro</h3>
             </div>
             <button type="button" onclick="switchTab('extract')" class="text-[11px] font-bold text-violet-400 hover:underline">
@@ -507,10 +514,10 @@
         <div class="surface-card rounded-3xl p-4">
           <div class="flex items-center justify-between mb-3">
             <div class="flex items-center gap-2">
-              <i class="fa-solid fa-chart-column text-slate-400 text-xs"></i>
+              <i class="fa-solid fa-chart-column text-blue-400 text-sm"></i>
               <h3 class="text-xs font-extrabold text-white">Fluxo do mês</h3>
             </div>
-            <div class="flex items-center gap-3 text-[10px] font-semibold text-slate-400">
+            <div class="flex items-center gap-3 text-[10px] font-semibold text-slate-300">
               <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-sm bg-violet-500"></span>Entradas</span>
               <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-sm bg-orange-500"></span>Saídas</span>
             </div>
@@ -521,7 +528,10 @@
         <!-- Card Recentes -->
         <div class="surface-card rounded-3xl p-4">
           <div class="flex items-center justify-between mb-2">
-            <h3 class="text-xs font-extrabold text-white">Recentes</h3>
+            <div class="flex items-center gap-2">
+              <i class="fa-solid fa-clock-rotate-left text-amber-400 text-sm"></i>
+              <h3 class="text-xs font-extrabold text-white">Recentes</h3>
+            </div>
             <button type="button" onclick="switchTab('extract')" class="text-[11px] font-bold text-violet-400 hover:underline">
               Ver tudo &gt;
             </button>
@@ -650,34 +660,34 @@
     </main>
 
     <!-- BARRA DE NAVEGAÇÃO INFERIOR -->
-    <nav class="fixed bottom-0 w-full max-w-[440px] z-30 bg-[#0b0c12]/95 backdrop-blur-xl border-t border-white/[0.06] px-2 py-2 flex items-center justify-around">
+    <nav class="fixed bottom-0 w-full max-w-[440px] z-30 bg-[#0b0c12]/95 backdrop-blur-xl border-t border-white/[0.1] px-2 py-2 flex items-center justify-around">
       <button type="button" data-tab="home" onclick="switchTab('home')"
         class="nav-btn flex flex-col items-center gap-1 py-1 px-3 text-violet-400 transition">
-        <i class="fa-solid fa-house text-base"></i>
-        <span class="text-[10px] font-bold">Início</span>
+        <i class="fa-solid fa-house text-lg"></i>
+        <span class="text-[11px] font-bold">Início</span>
       </button>
 
       <button type="button" data-tab="extract" onclick="switchTab('extract')"
-        class="nav-btn flex flex-col items-center gap-1 py-1 px-3 text-slate-400 transition">
-        <i class="fa-solid fa-receipt text-base"></i>
-        <span class="text-[10px] font-semibold">Extrato</span>
+        class="nav-btn flex flex-col items-center gap-1 py-1 px-3 text-slate-300 transition">
+        <i class="fa-solid fa-receipt text-lg"></i>
+        <span class="text-[11px] font-semibold">Extrato</span>
       </button>
 
       <button type="button" onclick="openAddModal()" aria-label="Novo lançamento"
-        class="-mt-7 w-[52px] h-[52px] rounded-full hero-gradient keep-white text-white flex items-center justify-center shadow-xl shadow-violet-600/30 active:scale-90 transition border-4 border-[#0b0c12]">
-        <i class="fa-solid fa-plus text-lg"></i>
+        class="-mt-7 w-[54px] h-[54px] rounded-full hero-gradient keep-white text-white flex items-center justify-center shadow-xl shadow-violet-600/35 active:scale-90 transition border-4 border-[#0b0c12]">
+        <i class="fa-solid fa-plus text-xl"></i>
       </button>
 
       <button type="button" data-tab="goals" onclick="switchTab('goals')"
-        class="nav-btn flex flex-col items-center gap-1 py-1 px-3 text-slate-400 transition">
-        <i class="fa-solid fa-bullseye text-base"></i>
-        <span class="text-[10px] font-semibold">Metas</span>
+        class="nav-btn flex flex-col items-center gap-1 py-1 px-3 text-slate-300 transition">
+        <i class="fa-solid fa-bullseye text-lg"></i>
+        <span class="text-[11px] font-semibold">Metas</span>
       </button>
 
       <button type="button" data-tab="ai" onclick="switchTab('ai')"
-        class="nav-btn flex flex-col items-center gap-1 py-1 px-3 text-slate-400 transition">
-        <i class="fa-solid fa-wand-magic-sparkles text-base"></i>
-        <span class="text-[10px] font-semibold">IA</span>
+        class="nav-btn flex flex-col items-center gap-1 py-1 px-3 text-slate-300 transition">
+        <i class="fa-solid fa-wand-magic-sparkles text-lg"></i>
+        <span class="text-[11px] font-semibold">IA</span>
       </button>
     </nav>
   </div>
@@ -1212,8 +1222,8 @@
       document.body.classList.toggle('light-theme', isLightTheme);
       document.querySelectorAll('.theme-toggle-icon').forEach(icon => {
         icon.className = isLightTheme
-          ? 'theme-toggle-icon fa-solid fa-moon text-xs'
-          : 'theme-toggle-icon fa-regular fa-sun text-xs';
+          ? 'theme-toggle-icon fa-solid fa-moon text-sm'
+          : 'theme-toggle-icon fa-regular fa-sun text-sm';
       });
     }
 
@@ -1518,7 +1528,7 @@
       document.querySelectorAll('.nav-btn').forEach(btn => {
         const active = btn.dataset.tab === tab;
         btn.classList.toggle('text-violet-400', active);
-        btn.classList.toggle('text-slate-400', !active);
+        btn.classList.toggle('text-slate-300', !active);
       });
       if (tab === 'ai') renderAIChat();
     }
@@ -1559,9 +1569,9 @@
 
       const allBtn = document.getElementById('allPeriodsBtn');
       if (showAllPeriods) {
-        allBtn.className = 'px-3 py-1.5 rounded-full hero-gradient keep-white text-white text-[11px] font-bold active:scale-95 transition';
+        allBtn.className = 'px-3.5 py-2 rounded-full hero-gradient keep-white text-white text-[11px] font-bold active:scale-95 transition';
       } else {
-        allBtn.className = 'px-3 py-1.5 rounded-full bg-[#13141d] border border-white/[0.08] text-[11px] font-bold text-slate-400 active:scale-95 transition';
+        allBtn.className = 'px-3.5 py-2 rounded-full bg-[#161822] border border-white/[0.12] text-[11px] font-bold text-slate-200 active:scale-95 transition';
       }
 
       const list = getFilteredByPeriod();
@@ -1755,15 +1765,15 @@
       return `
         <div class="py-3 flex items-center justify-between gap-2.5">
           <div class="flex items-center gap-2.5 min-w-0 flex-1 cursor-pointer" onclick="openEditModal('${tx.id}')">
-            <div class="w-9 h-9 rounded-2xl flex items-center justify-center shrink-0 ${isInc ? 'bg-blue-500/15 text-blue-400' : 'bg-orange-500/15 text-orange-400'}">
-              <i class="fa-solid ${isInc ? 'fa-arrow-down' : 'fa-arrow-up'} text-xs rotate-45"></i>
+            <div class="w-10 h-10 rounded-2xl flex items-center justify-center shrink-0 ${isInc ? 'bg-blue-500/20 text-blue-400' : 'bg-orange-500/20 text-orange-400'}">
+              <i class="fa-solid ${isInc ? 'fa-arrow-down' : 'fa-arrow-up'} text-sm rotate-45"></i>
             </div>
             <div class="min-w-0">
               <div class="flex items-center gap-1.5">
                 <p class="text-xs font-bold text-white truncate">${escapeHTML(tx.descricao)}</p>
                 ${statusBadge}
               </div>
-              <p class="text-[11px] text-slate-400 truncate mt-0.5">
+              <p class="text-[11px] text-slate-300 truncate mt-0.5">
                 ${escapeHTML(cat.nome)} • ${formatDateBR(tx.data)} • ${escapeHTML(tx.metodo || 'PIX')}
               </p>
             </div>
@@ -1775,11 +1785,11 @@
             </span>
             ${showActions ? `
               <button type="button" onclick="toggleTxPaidStatus('${tx.id}')" title="${paid ? 'Marcar como pendente' : 'Marcar como pago'}"
-                class="w-7 h-7 rounded-xl flex items-center justify-center text-[11px] transition ${paid ? 'bg-emerald-500/15 text-emerald-400' : 'bg-amber-500/15 text-amber-400'}">
+                class="w-8 h-8 rounded-xl flex items-center justify-center text-xs transition ${paid ? 'bg-emerald-500/20 text-emerald-400' : 'bg-amber-500/20 text-amber-400'}">
                 <i class="fa-solid ${paid ? 'fa-check' : 'fa-clock'}"></i>
               </button>
               <button type="button" onclick="confirmDeleteTx('${tx.id}')" title="Excluir"
-                class="w-7 h-7 rounded-xl bg-white/5 text-slate-400 hover:text-rose-400 flex items-center justify-center text-[11px]">
+                class="w-8 h-8 rounded-xl bg-white/[0.08] text-slate-200 hover:text-rose-400 flex items-center justify-center text-xs">
                 <i class="fa-solid fa-trash-can"></i>
               </button>
             ` : ''}
