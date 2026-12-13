@@ -311,12 +311,6 @@
             <span>Instalar</span>
           </button>
 
-          <button type="button" id="syncBadgeBtn" onclick="manualSyncNow()" title="Status da sincronização em nuvem"
-            class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full bg-[#13141d] border border-white/[0.08] text-[10px] font-semibold text-slate-300 active:scale-95 transition">
-            <span id="syncDot" class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
-            <span id="syncLabel">Nuvem</span>
-          </button>
-
           <button type="button" onclick="toggleTheme()" title="Alternar fundo escuro / branco"
             class="w-8 h-8 rounded-full bg-[#13141d] border border-white/[0.08] flex items-center justify-center text-slate-400 hover:text-white active:scale-90 transition">
             <i class="theme-toggle-icon fa-regular fa-sun text-[11px]"></i>
@@ -931,30 +925,6 @@
   <!-- TOAST DISCRETO -->
   <div id="toast" class="fixed top-16 left-1/2 -translate-x-1/2 z-[60] px-4 py-2 rounded-full bg-[#1a1c29] border border-white/10 text-xs font-semibold text-white shadow-xl opacity-0 pointer-events-none transition-opacity duration-200 whitespace-nowrap"></div>
 
-  <!-- ==================== MODAL: DIAGNÓSTICO DA NUVEM ==================== -->
-  <div id="cloudDiagModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-5">
-    <div class="w-full max-w-[350px] surface-card rounded-3xl p-5 space-y-4 anim-fade">
-      <div class="flex items-center justify-between">
-        <div class="flex items-center gap-2">
-          <i class="fa-solid fa-cloud text-violet-400"></i>
-          <h3 class="text-sm font-extrabold text-white">Status da Nuvem</h3>
-        </div>
-        <button type="button" onclick="closeCloudDiagModal()" class="w-7 h-7 rounded-full bg-white/5 flex items-center justify-center text-slate-400">
-          <i class="fa-solid fa-xmark text-xs"></i>
-        </button>
-      </div>
-      <div id="cloudDiagBody" class="p-3.5 rounded-2xl bg-[#0b0c12] border border-white/[0.06] text-[11px] space-y-1.5 text-slate-300 break-words"></div>
-      <div class="grid grid-cols-2 gap-2.5">
-        <button type="button" onclick="closeCloudDiagModal()" class="py-2.5 rounded-2xl bg-white/5 text-xs font-bold text-slate-300">
-          Fechar
-        </button>
-        <button type="button" onclick="forceSyncAndShowDiag()" class="py-2.5 rounded-2xl hero-gradient keep-white text-white text-xs font-bold">
-          Forçar Sincronia
-        </button>
-      </div>
-    </div>
-  </div>
-
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
     import {
@@ -1022,7 +992,6 @@
     let showAllPeriods = false;
     let currentFilter = 'all';
     let authMode = 'login';
-    let lastCloudError = '';
     let currentTxType = 'expense';
     let currentTxPaid = true;
     let pendingDeleteId = null;
@@ -1315,17 +1284,7 @@
     }
 
     function setSyncStatus(state, text) {
-      const dot = document.getElementById('syncDot');
-      const label = document.getElementById('syncLabel');
-      if (!dot || !label) return;
-      label.textContent = text;
-      const colors = {
-        ok: 'bg-emerald-400',
-        syncing: 'bg-amber-400 animate-pulse',
-        error: 'bg-rose-500',
-        local: 'bg-slate-400'
-      };
-      dot.className = `w-1.5 h-1.5 rounded-full ${colors[state] || colors.local}`;
+      // Sincronização silenciosa em segundo plano
     }
 
     function withTimeout(promise, ms = 10000) {
@@ -1338,7 +1297,6 @@
     async function startUserSync(user) {
       if (unsubscribeUserDoc) unsubscribeUserDoc();
       setSyncStatus('syncing', 'Conectando');
-      lastCloudError = '';
 
       const cached = loadLocalBackup(user.uid);
       if (cached) {
@@ -1376,7 +1334,6 @@
         }
       } catch (err) {
         console.error('Erro leitura inicial Firestore:', err);
-        lastCloudError = `${err.code || 'erro'}: ${err.message || ''}`;
         setSyncStatus('error', 'Erro nuvem');
       }
 
@@ -1392,13 +1349,11 @@
             lancamentos: Array.isArray(data.lancamentos) ? data.lancamentos : []
           };
           saveLocalBackup(user.uid);
-          lastCloudError = '';
           renderAll();
           setSyncStatus('ok', 'Nuvem');
         },
         (err) => {
           console.error('Erro Firestore onSnapshot:', err);
-          lastCloudError = `${err.code || 'erro'}: ${err.message || ''}`;
           setSyncStatus('error', 'Erro nuvem');
         }
       );
@@ -1417,47 +1372,13 @@
           lancamentos: appDB.lancamentos,
           atualizadoEm: new Date().toISOString()
         }, { merge: true }), 10000);
-        lastCloudError = '';
         setSyncStatus('ok', 'Nuvem');
         return true;
       } catch (err) {
         console.error('Erro ao salvar no Firestore:', err);
-        lastCloudError = `${err.code || 'erro'}: ${err.message || ''}`;
         setSyncStatus('error', 'Erro nuvem');
         return false;
       }
-    }
-
-    function renderCloudDiagBody() {
-      const body = document.getElementById('cloudDiagBody');
-      if (!body) return;
-      body.innerHTML = `
-        <p><strong class="text-white">Conta:</strong> ${escapeHTML(currentUser?.email || 'Desconectado')}</p>
-        <p><strong class="text-white">Domínio atual:</strong> ${escapeHTML(window.location.hostname || 'local')}</p>
-        <p><strong class="text-white">Lançamentos locais:</strong> ${appDB.lancamentos.length}</p>
-        <p><strong class="text-white">Status:</strong> ${lastCloudError
-          ? `<span class="text-rose-400 font-bold">${escapeHTML(lastCloudError)}</span>`
-          : `<span class="text-emerald-400 font-bold">Conectado e sincronizado com Firestore</span>`}</p>
-      `;
-    }
-
-    function closeCloudDiagModal() {
-      document.getElementById('cloudDiagModal').classList.add('hidden');
-    }
-
-    async function forceSyncAndShowDiag() {
-      if (!currentUser) return;
-      await saveToCloud();
-      renderCloudDiagBody();
-      if (!lastCloudError) showToast('Nuvem sincronizada com sucesso!');
-    }
-
-    async function manualSyncNow() {
-      if (!currentUser) return;
-      document.getElementById('cloudDiagModal').classList.remove('hidden');
-      renderCloudDiagBody();
-      await saveToCloud();
-      renderCloudDiagBody();
     }
 
     // ==================== NAVEGAÇÃO & PERÍODO ====================
@@ -2522,9 +2443,6 @@
       toggleBiometricLock,
       verifyBiometricUnlock,
       logoutFromBiometricGate,
-      manualSyncNow,
-      closeCloudDiagModal,
-      forceSyncAndShowDiag,
       switchTab,
       shiftMonth,
       toggleAllPeriods,
