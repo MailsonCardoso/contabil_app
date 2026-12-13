@@ -943,9 +943,10 @@
       signOut
     } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
     import {
-      getFirestore,
+      initializeFirestore,
       doc,
       setDoc,
+      getDoc,
       onSnapshot
     } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
@@ -963,9 +964,15 @@
 
     const firebaseApp = initializeApp(firebaseConfig);
     const auth = getAuth(firebaseApp);
-    const db = getFirestore(firebaseApp);
+    const db = initializeFirestore(firebaseApp, {
+      experimentalAutoDetectLongPolling: true
+    });
 
-    const CATEGORY_COLORS = ['#f97316', '#3b82f6', '#8b5cf6', '#ec4899', '#10b981', '#06b6d4', '#eab308', '#f43f5e'];
+    // ==================== CONSTANTES & ESTADO GLOBAL ====================
+    const THEME_KEY = 'fluxopro_theme_v1';
+    const REMEMBER_EMAIL_KEY = 'fluxopro_remember_email_v1';
+    const BIOMETRIC_CRED_KEY = 'fluxopro_bio_cred_v1';
+    const BIOMETRIC_USER_KEY = 'fluxopro_bio_user_v1';
 
     const DEFAULT_DB = {
       categorias: [
@@ -980,42 +987,58 @@
       lancamentos: []
     };
 
-    // ==================== ESTADO DA APLICAÇÃO ====================
+    const CATEGORY_COLORS = ['#f97316', '#3b82f6', '#8b5cf6', '#ec4899', '#10b981', '#06b6d4', '#eab308', '#ef4444'];
+
     let appDB = structuredClone(DEFAULT_DB);
     let currentUser = null;
     let unsubscribeUserDoc = null;
+    let lastCloudError = '';
     let authMode = 'login';
+    let isLightTheme = false;
+    let isPrivacyMode = false;
+    let showAllPeriods = false;
     let currentFilter = 'all';
     let currentTxType = 'expense';
     let currentTxPaid = true;
-    let selectedNewCatColor = CATEGORY_COLORS[0];
     let pendingDeleteId = null;
-    let isPrivacyMode = false;
-    let isLightTheme = false;
+    let selectedNewCatColor = CATEGORY_COLORS[0];
     let deferredInstallPrompt = null;
     let isPWAInstalled = false;
     let biometricUnlockedThisSession = false;
 
-    const REMEMBER_EMAIL_KEY = 'fluxopro_saved_email';
-    const BIOMETRIC_CRED_KEY = 'fluxopro_bio_cred_id';
-    const BIOMETRIC_USER_KEY = 'fluxopro_bio_uid';
-
-    const nowDate = new Date();
-    let selectedYear = nowDate.getFullYear();
-    let selectedMonth = nowDate.getMonth();
-    let showAllPeriods = false;
+    const nowInit = new Date();
+    let selectedYear = nowInit.getFullYear();
+    let selectedMonth = nowInit.getMonth();
 
     let aiMessages = [
-      { sender: 'ai', text: 'Olá! Sou o Consultor FluxoPro. Pergunte sobre seu saldo, maiores gastos, contas pendentes ou dicas para economizar.' }
+      {
+        sender: 'ai',
+        text: 'Olá! Estou conectado aos seus lançamentos. Toque em uma pergunta rápida acima ou pergunte sobre seu saldo, maiores gastos ou contas pendentes!'
+      }
     ];
 
     // ==================== UTILITÁRIOS ====================
     function escapeHTML(str) {
-      return String(str ?? '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
+      return String(str || '').replace(/[&<>"']/g, (m) => ({
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#39;'
+      }[m]));
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.remove('opacity-0');
+      el.classList.add('opacity-100');
+      clearTimeout(el._timer);
+      el._timer = setTimeout(() => {
+        el.classList.remove('opacity-100');
+        el.classList.add('opacity-0');
+      }, 2800);
     }
 
     function formatBRLRaw(val) {
@@ -1027,46 +1050,42 @@
       return formatBRLRaw(val);
     }
 
-    function parseCurrencyValue(str) {
-      const digits = String(str || '').replace(/\D/g, '');
-      return digits ? parseInt(digits, 10) / 100 : 0;
-    }
-
     function maskCurrencyInput(input) {
       const digits = String(input.value || '').replace(/\D/g, '');
-      const num = digits ? parseInt(digits, 10) / 100 : 0;
+      const num = parseInt(digits || '0', 10) / 100;
       input.value = formatBRLRaw(num);
+    }
+
+    function parseCurrencyValue(str) {
+      const digits = String(str || '').replace(/\D/g, '');
+      return parseInt(digits || '0', 10) / 100;
     }
 
     function todayISO() {
       const d = new Date();
-      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
     }
 
-    function addMonthsISO(isoDate, monthsToAdd) {
-      const [y, m, d] = String(isoDate).split('-').map(Number);
-      const dt = new Date(y, (m - 1) + monthsToAdd, 1);
-      const lastDay = new Date(dt.getFullYear(), dt.getMonth() + 1, 0).getDate();
-      const safeDay = Math.min(d || 1, lastDay);
-      return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(safeDay).padStart(2, '0')}`;
+    function addMonthsISO(iso, add) {
+      const [y, m, d] = String(iso || todayISO()).split('-').map(Number);
+      const dt = new Date(y, (m - 1) + add, Math.min(d || 1, 28));
+      return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
     }
 
-    function formatDateBR(isoDate) {
-      if (!isoDate) return '';
-      const parts = String(isoDate).split('-');
-      return parts.length === 3 ? `${parts[2]}/${parts[1]}/${parts[0]}` : isoDate;
+    function formatDateBR(iso) {
+      if (!iso) return '';
+      const parts = String(iso).split('-');
+      if (parts.length !== 3) return iso;
+      return `${parts[2]}/${parts[1]}`;
     }
 
     function getMonthLabel() {
       if (showAllPeriods) return 'Todos os períodos';
       const dt = new Date(selectedYear, selectedMonth, 1);
       return dt.toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' });
-    }
-
-    function getFilteredByPeriod() {
-      if (showAllPeriods) return [...appDB.lancamentos];
-      const prefix = `${selectedYear}-${String(selectedMonth + 1).padStart(2, '0')}`;
-      return appDB.lancamentos.filter(t => String(t.data || '').startsWith(prefix));
     }
 
     function getCategoryById(id) {
@@ -1082,29 +1101,22 @@
       return String(tx.data || '') < todayISO();
     }
 
-    let toastTimer = null;
-    function showToast(msg) {
-      const el = document.getElementById('toast');
-      if (!el) return;
-      el.textContent = msg;
-      el.style.opacity = '1';
-      clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => { el.style.opacity = '0'; }, 2400);
+    function getFilteredByPeriod() {
+      if (showAllPeriods) return appDB.lancamentos;
+      const prefix = `${selectedYear}-${String(selectedMonth + 1).padStart(2, '0')}`;
+      return appDB.lancamentos.filter(t => String(t.data || '').startsWith(prefix));
     }
 
-    // ==================== TEMA CLARO / ESCURO ====================
+    // ==================== TEMA ESCURO / CLARO ====================
     function applyTheme() {
       try {
-        const saved = localStorage.getItem('fluxopro_theme');
-        isLightTheme = saved === 'light';
+        isLightTheme = localStorage.getItem(THEME_KEY) === 'light';
       } catch {
         isLightTheme = false;
       }
       document.body.classList.toggle('light-theme', isLightTheme);
-      const metaTheme = document.querySelector('meta[name="theme-color"]');
-      if (metaTheme) metaTheme.setAttribute('content', isLightTheme ? '#f8fafc' : '#0b0c12');
-      document.querySelectorAll('.theme-toggle-icon').forEach(ic => {
-        ic.className = isLightTheme
+      document.querySelectorAll('.theme-toggle-icon').forEach(icon => {
+        icon.className = isLightTheme
           ? 'theme-toggle-icon fa-solid fa-moon text-xs'
           : 'theme-toggle-icon fa-regular fa-sun text-xs';
       });
@@ -1113,12 +1125,35 @@
     function toggleTheme() {
       isLightTheme = !isLightTheme;
       try {
-        localStorage.setItem('fluxopro_theme', isLightTheme ? 'light' : 'dark');
+        localStorage.setItem(THEME_KEY, isLightTheme ? 'light' : 'dark');
       } catch {}
       applyTheme();
     }
 
-    // ==================== AUTENTICAÇÃO (FIREBASE AUTH) ====================
+    // ==================== AUTENTICAÇÃO (FIREBASE) ====================
+    function setAuthMode(mode) {
+      authMode = mode;
+      hideAuthFeedback();
+      const isReg = mode === 'register';
+      document.getElementById('authNameWrap').classList.toggle('hidden', !isReg);
+      document.getElementById('forgotWrap').classList.toggle('hidden', isReg);
+      document.getElementById('authSubtitle').textContent = isReg
+        ? 'Crie sua conta individual gratuita'
+        : 'Entre na sua conta para acessar seus dados';
+      document.getElementById('authSubmitBtn').textContent = isReg ? 'Criar minha conta' : 'Entrar';
+      document.getElementById('authPassword').autocomplete = isReg ? 'new-password' : 'current-password';
+
+      const tabLogin = document.getElementById('tabAuthLogin');
+      const tabReg = document.getElementById('tabAuthRegister');
+      if (isReg) {
+        tabReg.className = 'py-2 rounded-xl text-xs font-bold hero-gradient keep-white text-white transition';
+        tabLogin.className = 'py-2 rounded-xl text-xs font-semibold text-slate-400 transition';
+      } else {
+        tabLogin.className = 'py-2 rounded-xl text-xs font-bold hero-gradient keep-white text-white transition';
+        tabReg.className = 'py-2 rounded-xl text-xs font-semibold text-slate-400 transition';
+      }
+    }
+
     function showAuthFeedback(msg, isSuccess = false) {
       const el = document.getElementById('authFeedback');
       if (!el) return;
@@ -1132,39 +1167,6 @@
       if (el) el.classList.add('hidden');
     }
 
-    function setAuthMode(mode) {
-      authMode = mode;
-      hideAuthFeedback();
-      const tabLogin = document.getElementById('tabAuthLogin');
-      const tabReg = document.getElementById('tabAuthRegister');
-      const nameWrap = document.getElementById('authNameWrap');
-      const nameInput = document.getElementById('authName');
-      const passInput = document.getElementById('authPassword');
-      const subtitle = document.getElementById('authSubtitle');
-      const submitBtn = document.getElementById('authSubmitBtn');
-      const forgotWrap = document.getElementById('forgotWrap');
-
-      if (mode === 'register') {
-        tabReg.className = 'py-2 rounded-xl text-xs font-bold hero-gradient keep-white text-white transition';
-        tabLogin.className = 'py-2 rounded-xl text-xs font-semibold text-slate-400 transition';
-        nameWrap.classList.remove('hidden');
-        nameInput.required = true;
-        if (passInput) passInput.setAttribute('autocomplete', 'new-password');
-        subtitle.textContent = 'Crie sua conta gratuita e sincronize na nuvem';
-        submitBtn.textContent = 'Criar minha conta';
-        forgotWrap.classList.add('hidden');
-      } else {
-        tabLogin.className = 'py-2 rounded-xl text-xs font-bold hero-gradient keep-white text-white transition';
-        tabReg.className = 'py-2 rounded-xl text-xs font-semibold text-slate-400 transition';
-        nameWrap.classList.add('hidden');
-        nameInput.required = false;
-        if (passInput) passInput.setAttribute('autocomplete', 'current-password');
-        subtitle.textContent = 'Entre na sua conta para acessar seus dados';
-        submitBtn.textContent = 'Entrar';
-        forgotWrap.classList.remove('hidden');
-      }
-    }
-
     function translateAuthError(code) {
       const map = {
         'auth/invalid-email': 'E-mail inválido. Verifique o endereço digitado.',
@@ -1175,6 +1177,7 @@
         'auth/weak-password': 'A senha precisa ter pelo menos 6 caracteres.',
         'auth/too-many-requests': 'Muitas tentativas seguidas. Aguarde alguns instantes.',
         'auth/network-request-failed': 'Sem conexão com a internet.',
+        'auth/unauthorized-domain': 'Adicione este domínio em Authentication → Configurações → Domínios autorizados no Firebase.',
         'auth/configuration-not-found': 'Ative o provedor E-mail/senha em Authentication no painel do Firebase.'
       };
       return map[code] || `Não foi possível concluir (${code || 'erro'}).`;
@@ -1279,21 +1282,17 @@
       dot.className = `w-1.5 h-1.5 rounded-full ${colors[state] || colors.local}`;
     }
 
-    function startUserSync(user) {
+    async function startUserSync(user) {
       if (unsubscribeUserDoc) unsubscribeUserDoc();
       setSyncStatus('syncing', 'Conectando');
+      lastCloudError = '';
 
       const userRef = doc(db, 'usuarios', user.uid);
-      unsubscribeUserDoc = onSnapshot(
-        userRef,
-        async (snap) => {
-          if (!snap.exists()) {
-            appDB = structuredClone(DEFAULT_DB);
-            renderAll();
-            await saveToCloud();
-            return;
-          }
-          const data = snap.data();
+
+      try {
+        const initialSnap = await getDoc(userRef);
+        if (initialSnap.exists()) {
+          const data = initialSnap.data();
           appDB = {
             categorias: Array.isArray(data.categorias) && data.categorias.length
               ? data.categorias
@@ -1302,21 +1301,44 @@
           };
           renderAll();
           setSyncStatus('ok', 'Nuvem');
+        } else {
+          appDB = structuredClone(DEFAULT_DB);
+          renderAll();
+          await saveToCloud();
+        }
+      } catch (err) {
+        console.error('Erro leitura inicial Firestore:', err);
+        lastCloudError = err.code || err.message || 'erro desconhecido';
+        setSyncStatus('error', 'Erro nuvem');
+        showToast(`Falha nuvem: ${lastCloudError}`);
+      }
+
+      unsubscribeUserDoc = onSnapshot(
+        userRef,
+        (snap) => {
+          if (!snap.exists()) return;
+          const data = snap.data();
+          appDB = {
+            categorias: Array.isArray(data.categorias) && data.categorias.length
+              ? data.categorias
+              : structuredClone(DEFAULT_DB.categorias),
+            lancamentos: Array.isArray(data.lancamentos) ? data.lancamentos : []
+          };
+          lastCloudError = '';
+          renderAll();
+          setSyncStatus('ok', 'Nuvem');
         },
         (err) => {
           console.error('Erro Firestore onSnapshot:', err);
-          setSyncStatus('error', 'Sem permissão');
-          if (err.code === 'permission-denied') {
-            showToast('Ative as Regras do Firestore no console.');
-          } else {
-            showToast('Erro ao sincronizar com a nuvem.');
-          }
+          lastCloudError = err.code || err.message || 'erro';
+          setSyncStatus('error', 'Erro nuvem');
+          showToast(`Erro sincronização: ${lastCloudError}`);
         }
       );
     }
 
     async function saveToCloud() {
-      if (!currentUser) return;
+      if (!currentUser) return false;
       setSyncStatus('syncing', 'Salvando');
       try {
         const userRef = doc(db, 'usuarios', currentUser.uid);
@@ -1327,17 +1349,27 @@
           lancamentos: appDB.lancamentos,
           atualizadoEm: new Date().toISOString()
         }, { merge: true });
+        lastCloudError = '';
         setSyncStatus('ok', 'Nuvem');
+        return true;
       } catch (err) {
         console.error('Erro ao salvar no Firestore:', err);
-        setSyncStatus('error', 'Erro');
-        showToast('Erro ao salvar na nuvem. Verifique as Regras.');
+        lastCloudError = err.code || err.message || 'erro ao salvar';
+        setSyncStatus('error', 'Erro nuvem');
+        showToast(`Erro ao salvar: ${lastCloudError}`);
+        return false;
       }
     }
 
-    function manualSyncNow() {
+    async function manualSyncNow() {
       if (!currentUser) return;
-      showToast(`Sincronizado em tempo real (${currentUser.email})`);
+      if (lastCloudError) {
+        showToast(`Erro atual: ${lastCloudError}`);
+      }
+      const ok = await saveToCloud();
+      if (ok) {
+        showToast(`Sincronizado (${currentUser.email})`);
+      }
     }
 
     // ==================== NAVEGAÇÃO & PERÍODO ====================
