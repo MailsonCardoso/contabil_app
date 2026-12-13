@@ -3,7 +3,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#f8fafc" />
+  <meta name="theme-color" content="#0b0c12" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="FluxoPro" />
+  <link id="pwaFavicon" rel="icon" type="image/png" href="" />
+  <link id="pwaAppleIcon" rel="apple-touch-icon" href="" />
+  <link id="pwaManifestLink" rel="manifest" href="" />
   <title>FluxoPro • Controle Financeiro</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
@@ -84,7 +91,7 @@
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
-    /* ==================== MODO CLARO (FUNDO BRANCO - PADRÃO) ==================== */
+    /* ==================== MODO CLARO (OPCIONAL) ==================== */
     body.light-theme {
       background-color: #e2e8f0;
       color: #020617;
@@ -128,7 +135,6 @@
       color: #020617 !important;
     }
 
-    /* Mantém texto branco puro onde o fundo é colorido/escuro */
     body.light-theme .hero-gradient,
     body.light-theme .hero-gradient *,
     body.light-theme .keep-white,
@@ -158,7 +164,6 @@
       border-color: #e2e8f0 !important;
     }
 
-    /* Cores de destaque mais fechadas e nítidas no fundo branco */
     body.light-theme .text-blue-400 { color: #1d4ed8 !important; }
     body.light-theme .text-orange-400 { color: #c2410c !important; }
     body.light-theme .text-emerald-400 { color: #047857 !important; }
@@ -192,13 +197,13 @@
   </style>
 </head>
 
-<body class="light-theme bg-[#07080d] text-slate-50 min-h-screen flex justify-center selection:bg-violet-500/30">
+<body class="bg-[#07080d] text-slate-50 min-h-screen flex justify-center selection:bg-violet-500/30">
 
   <!-- ==================== TELA DE LOGIN / CADASTRO (FIREBASE AUTH) ==================== -->
   <div id="loginScreen" class="fixed inset-0 z-50 bg-[#0b0c12] flex items-center justify-center p-6 overflow-y-auto">
-    <button type="button" onclick="toggleTheme()" title="Alternar fundo branco / escuro"
+    <button type="button" onclick="toggleTheme()" title="Alternar fundo escuro / branco"
       class="absolute top-5 right-5 w-9 h-9 rounded-full bg-[#13141d] border border-white/[0.08] flex items-center justify-center text-slate-400 hover:text-white active:scale-90 transition">
-      <i class="theme-toggle-icon fa-regular fa-moon text-xs"></i>
+      <i class="theme-toggle-icon fa-regular fa-sun text-xs"></i>
     </button>
 
     <div class="w-full max-w-[330px] space-y-6 anim-fade">
@@ -254,10 +259,18 @@
 
         <div id="forgotWrap" class="text-center pt-0.5">
           <button type="button" onclick="handlePasswordReset()"
-            class="text-[11px] font-semibold text-violet-500 hover:underline">
+            class="text-[11px] font-semibold text-violet-400 hover:underline">
             Esqueci minha senha
           </button>
         </div>
+      </div>
+
+      <div id="pwaLoginInstallWrap" class="flex justify-center">
+        <button type="button" onclick="triggerPWAInstall()"
+          class="inline-flex items-center gap-2 px-4 py-2 rounded-full surface-card text-[11px] font-bold text-violet-400 active:scale-95 transition">
+          <i class="fa-solid fa-download text-[10px]"></i>
+          <span>Instalar aplicativo no celular</span>
+        </button>
       </div>
 
       <p class="text-center text-[11px] font-medium text-slate-400 pt-1">
@@ -282,15 +295,21 @@
 
         <!-- Ações do Topo -->
         <div class="flex items-center gap-1.5 shrink-0">
+          <button type="button" id="pwaInstallBtn" onclick="triggerPWAInstall()" title="Instalar aplicativo"
+            class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full hero-gradient keep-white text-white text-[10px] font-bold active:scale-95 transition shadow-sm">
+            <i class="fa-solid fa-download text-[9px]"></i>
+            <span>Instalar</span>
+          </button>
+
           <button type="button" id="syncBadgeBtn" onclick="manualSyncNow()" title="Status da sincronização em nuvem"
             class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full bg-[#13141d] border border-white/[0.08] text-[10px] font-semibold text-slate-300 active:scale-95 transition">
             <span id="syncDot" class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
             <span id="syncLabel">Nuvem</span>
           </button>
 
-          <button type="button" onclick="toggleTheme()" title="Alternar fundo branco / escuro"
+          <button type="button" onclick="toggleTheme()" title="Alternar fundo escuro / branco"
             class="w-8 h-8 rounded-full bg-[#13141d] border border-white/[0.08] flex items-center justify-center text-slate-400 hover:text-white active:scale-90 transition">
-            <i class="theme-toggle-icon fa-regular fa-moon text-[11px]"></i>
+            <i class="theme-toggle-icon fa-regular fa-sun text-[11px]"></i>
           </button>
 
           <button type="button" id="logoutBtn" onclick="logout()" title="Sair da conta"
@@ -329,7 +348,6 @@
 
         <!-- Cartão Hero Saldo Atual -->
         <div class="hero-gradient keep-white rounded-3xl p-5 text-white relative overflow-hidden shadow-xl shadow-violet-900/20">
-          <!-- Marca d'água decorativa -->
           <div class="absolute -right-4 -bottom-5 text-white/10 text-[108px] pointer-events-none select-none leading-none">
             <i class="fa-solid fa-arrow-trend-up"></i>
           </div>
@@ -369,7 +387,6 @@
 
         <!-- Cards Receitas & Despesas -->
         <div class="grid grid-cols-2 gap-3">
-          <!-- Card Receitas -->
           <button type="button" onclick="openAddModalWithType('income')"
             class="surface-card accent-top-blue rounded-3xl p-4 text-left active:scale-[0.98] transition">
             <div class="flex items-center justify-between mb-3">
@@ -388,7 +405,6 @@
             </div>
           </button>
 
-          <!-- Card Despesas -->
           <button type="button" onclick="openAddModalWithType('expense')"
             class="surface-card accent-top-orange rounded-3xl p-4 text-left active:scale-[0.98] transition">
             <div class="flex items-center justify-between mb-3">
@@ -627,7 +643,7 @@
       </button>
 
       <button type="button" onclick="openAddModal()" aria-label="Novo lançamento"
-        class="-mt-7 w-13 h-13 w-[52px] h-[52px] rounded-full hero-gradient keep-white text-white flex items-center justify-center shadow-xl shadow-violet-600/30 active:scale-90 transition border-4 border-[#0b0c12]">
+        class="-mt-7 w-[52px] h-[52px] rounded-full hero-gradient keep-white text-white flex items-center justify-center shadow-xl shadow-violet-600/30 active:scale-90 transition border-4 border-[#0b0c12]">
         <i class="fa-solid fa-plus text-lg"></i>
       </button>
 
@@ -659,7 +675,6 @@
       <form onsubmit="saveTransaction(event)" class="space-y-3.5">
         <input type="hidden" id="txEditId" />
 
-        <!-- Tipo: Despesa / Receita -->
         <div class="grid grid-cols-2 gap-2 p-1 rounded-2xl bg-[#0b0c12] border border-white/[0.06]">
           <button type="button" id="btnTypeExpense" onclick="setTxType('expense')"
             class="py-2 rounded-xl text-xs font-bold bg-orange-500 keep-white text-white transition">Despesa</button>
@@ -667,14 +682,12 @@
             class="py-2 rounded-xl text-xs font-semibold text-slate-400 transition">Receita</button>
         </div>
 
-        <!-- Descrição -->
         <div>
           <label class="block text-[11px] font-semibold text-slate-400 mb-1">Descrição</label>
           <input id="txDesc" type="text" required placeholder="Ex: Supermercado, Luz, Salário..."
             class="w-full px-3.5 py-2.5 rounded-2xl bg-[#0b0c12] border border-white/[0.08] text-xs font-medium text-white outline-none focus:border-violet-500" />
         </div>
 
-        <!-- Valor e Data -->
         <div class="grid grid-cols-2 gap-3">
           <div>
             <label class="block text-[11px] font-semibold text-slate-400 mb-1">Valor</label>
@@ -685,11 +698,10 @@
           <div>
             <label class="block text-[11px] font-semibold text-slate-400 mb-1">Data</label>
             <input id="txDate" type="date" required
-              class="w-full px-3 py-2.5 rounded-2xl bg-[#0b0c12] border border-white/[0.08] text-xs font-medium text-white outline-none focus:border-violet-500" />
+              class="w-full px-3.5 py-2.5 rounded-2xl bg-[#0b0c12] border border-white/[0.08] text-xs font-medium text-white outline-none focus:border-violet-500" />
           </div>
         </div>
 
-        <!-- Categoria e Pagamento -->
         <div class="grid grid-cols-2 gap-3">
           <div>
             <label class="block text-[11px] font-semibold text-slate-400 mb-1">Categoria</label>
@@ -709,7 +721,6 @@
           </div>
         </div>
 
-        <!-- Status Pago / Pendente -->
         <div class="grid grid-cols-2 gap-2 p-1 rounded-2xl bg-[#0b0c12] border border-white/[0.06]">
           <button type="button" id="btnStatusPaid" onclick="setTxPaid(true)"
             class="py-2 rounded-xl text-xs font-bold bg-emerald-600 keep-white text-white transition">Pago</button>
@@ -717,7 +728,6 @@
             class="py-2 rounded-xl text-xs font-semibold text-slate-400 transition">A pagar</button>
         </div>
 
-        <!-- Repetir / Parcelar (apenas para novo lançamento) -->
         <div id="repeatSection" class="rounded-2xl bg-[#0b0c12] border border-white/[0.06] p-3 space-y-2.5">
           <label class="flex items-center justify-between cursor-pointer">
             <span class="text-xs font-semibold text-slate-300">Parcelado ou Fixo (repetir meses)</span>
@@ -838,6 +848,50 @@
     </div>
   </div>
 
+  <!-- ==================== MODAL: INSTALAR PWA (ANDROID & iPHONE) ==================== -->
+  <div id="pwaInstallModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-end justify-center">
+    <div class="w-full max-w-[440px] surface-card rounded-t-3xl p-5 space-y-4 anim-slide-up">
+      <div class="w-10 h-1 rounded-full bg-slate-500/40 mx-auto"></div>
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="w-10 h-10 rounded-2xl hero-gradient keep-white text-white flex items-center justify-center shadow">
+            <i class="fa-solid fa-mobile-screen-button"></i>
+          </div>
+          <div>
+            <h3 class="text-sm font-extrabold text-white">Instalar FluxoPro</h3>
+            <p class="text-[11px] text-slate-400">Use em tela cheia como app nativo</p>
+          </div>
+        </div>
+        <button type="button" onclick="closePWAModal()" class="w-8 h-8 rounded-full bg-white/5 flex items-center justify-center text-slate-400">
+          <i class="fa-solid fa-xmark text-xs"></i>
+        </button>
+      </div>
+
+      <div class="space-y-3 text-xs">
+        <div class="p-3.5 rounded-2xl bg-[#0b0c12] border border-white/[0.06] space-y-1">
+          <p class="font-bold text-emerald-400"><i class="fa-brands fa-android mr-1.5"></i>No Android (Chrome)</p>
+          <p class="text-slate-400 leading-relaxed">
+            1. Toque nos <strong>3 pontinhos (⋮)</strong> no canto superior direito.<br />
+            2. Escolha <strong>"Instalar aplicativo"</strong> ou <strong>"Adicionar à tela inicial"</strong>.
+          </p>
+        </div>
+
+        <div class="p-3.5 rounded-2xl bg-[#0b0c12] border border-white/[0.06] space-y-1">
+          <p class="font-bold text-blue-400"><i class="fa-brands fa-apple mr-1.5"></i>No iPhone (Safari)</p>
+          <p class="text-slate-400 leading-relaxed">
+            1. Toque no botão <strong>Compartilhar</strong> na barra inferior.<br />
+            2. Role e toque em <strong>"Adicionar à Tela de Início"</strong>.
+          </p>
+        </div>
+      </div>
+
+      <button type="button" onclick="closePWAModal()"
+        class="w-full py-3 rounded-2xl hero-gradient keep-white text-white text-xs font-bold">
+        Entendi
+      </button>
+    </div>
+  </div>
+
   <!-- TOAST DISCRETO -->
   <div id="toast" class="fixed top-16 left-1/2 -translate-x-1/2 z-[60] px-4 py-2 rounded-full bg-[#1a1c29] border border-white/10 text-xs font-semibold text-white shadow-xl opacity-0 pointer-events-none transition-opacity duration-200 whitespace-nowrap"></div>
 
@@ -901,7 +955,9 @@
     let selectedNewCatColor = CATEGORY_COLORS[0];
     let pendingDeleteId = null;
     let isPrivacyMode = false;
-    let isLightTheme = true;
+    let isLightTheme = false;
+    let deferredInstallPrompt = null;
+    let isPWAInstalled = false;
 
     const nowDate = new Date();
     let selectedYear = nowDate.getFullYear();
@@ -915,7 +971,7 @@
       }
     ];
 
-    // ==================== TEMA CLARO / ESCURO ====================
+    // ==================== TEMA ESCURO / CLARO ====================
     function applyTheme() {
       document.body.classList.toggle('light-theme', isLightTheme);
       document.querySelectorAll('.theme-toggle-icon').forEach(icon => {
@@ -1018,7 +1074,7 @@
     function showAuthFeedback(msg, isSuccess = false) {
       const el = document.getElementById('authFeedback');
       el.textContent = msg;
-      el.className = `text-[11px] font-semibold px-1 ${isSuccess ? 'text-emerald-500' : 'text-rose-500'}`;
+      el.className = `text-[11px] font-semibold px-1 ${isSuccess ? 'text-emerald-400' : 'text-rose-400'}`;
       el.classList.remove('hidden');
     }
 
@@ -1912,61 +1968,246 @@
       list.filter(t => t.tipo === 'expense').forEach(t => {
         byCat[t.categoria] = (byCat[t.categoria] || 0) + (Number(t.valor) || 0);
       });
-      const ranked = Object.entries(byCat).map(([id, v]) => ({ nome: getCategoryById(id).nome, v })).sort((a, b) => b.v - a.v);
 
-      if (q.includes('pendente') || q.includes('atras') || q.includes('pagar')) {
-        const pends = list.filter(t => !isTxPaid(t));
-        if (!pends.length) return `Você não tem nenhuma conta pendente em ${getMonthLabel()}. Tudo em dia!`;
-        const totalP = pends.reduce((a, t) => a + (Number(t.valor) || 0), 0);
-        return `Você tem ${pends.length} lançamento(s) pendente(s) somando ${formatBRLRaw(totalP)}:\n` +
-          pends.slice(0, 5).map(p => `• ${p.descricao}: ${formatBRLRaw(p.valor)} (${formatDateBR(p.data)})`).join('\n');
+      const ranked = Object.entries(byCat)
+        .map(([id, val]) => ({ cat: getCategoryById(id), val }))
+        .sort((a, b) => b.val - a.val);
+
+      if (q.includes('pendente') || q.includes('atrasad') || q.includes('pagar')) {
+        const pends = list.filter(t => t.tipo === 'expense' && !isTxPaid(t));
+        if (pends.length === 0) return `Você não tem nenhuma conta pendente em ${getMonthLabel()}. Tudo em dia!`;
+        const totalPend = pends.reduce((a, t) => a + (Number(t.valor) || 0), 0);
+        const items = pends.slice(0, 4).map(t => `• ${t.descricao}: ${formatBRLRaw(t.valor)} (${formatDateBR(t.data)})`).join('\n');
+        return `Você tem ${pends.length} conta(s) pendente(s) somando ${formatBRLRaw(totalPend)}:\n${items}`;
       }
 
-      if (q.includes('maior') || q.includes('onde') || q.includes('gasto')) {
-        if (!ranked.length) return `Ainda não há despesas lançadas em ${getMonthLabel()}.`;
-        return `Seus maiores gastos em ${getMonthLabel()}:\n` +
-          ranked.slice(0, 3).map((r, i) => `${i + 1}. ${r.nome}: ${formatBRLRaw(r.v)}`).join('\n');
+      if (q.includes('maior') || q.includes('onde') || q.includes('categoria')) {
+        if (ranked.length === 0) return `Ainda não há despesas registradas em ${getMonthLabel()}.`;
+        const top = ranked.slice(0, 3).map((r, idx) => `${idx + 1}. ${r.cat.nome}: ${formatBRLRaw(r.val)}`).join('\n');
+        return `Maiores gastos em ${getMonthLabel()}:\n${top}`;
       }
 
-      if (q.includes('dica') || q.includes('economizar')) {
-        if (!ranked.length) return `Comece registrando suas despesas e definindo metas na aba Metas para receber dicas personalizadas.`;
+      if (q.includes('dica') || q.includes('economiz')) {
+        if (ranked.length === 0) return `Cadastre suas despesas do mês para eu identificar onde você pode economizar mais.`;
         const top = ranked[0];
-        return `Sua maior categoria de despesa é ${top.nome} (${formatBRLRaw(top.v)}). Reduzindo 15% nela, você economiza ${formatBRLRaw(top.v * 0.15)} neste período!`;
+        const save15 = top.val * 0.15;
+        return `Seu maior gasto atual é em ${top.cat.nome} (${formatBRLRaw(top.val)}). Reduzindo 15% nessa categoria, você economiza ${formatBRLRaw(save15)} neste período!`;
       }
 
-      return `Resumo de ${getMonthLabel()}:\n• Entradas: ${formatBRLRaw(inc)}\n• Saídas: ${formatBRLRaw(exp)}\n• Saldo: ${formatBRLRaw(bal)} (${list.length} lançamentos).`;
-    }
-
-    function renderAIChat() {
-      const box = document.getElementById('aiChatMessages');
-      if (!box) return;
-      box.innerHTML = aiMessages.map(m => `
-        <div class="flex ${m.sender === 'user' ? 'justify-end' : 'justify-start'}">
-          <div class="max-w-[85%] px-3.5 py-2.5 rounded-2xl text-xs leading-relaxed whitespace-pre-line ${
-            m.sender === 'user'
-              ? 'hero-gradient keep-white text-white font-semibold rounded-br-sm'
-              : 'surface-card text-white rounded-bl-sm'
-          }">${escapeHTML(m.text)}</div>
-        </div>
-      `).join('');
-      box.scrollTop = box.scrollHeight;
+      return `Resumo de ${getMonthLabel()}:\n• Entradas: ${formatBRLRaw(inc)}\n• Saídas: ${formatBRLRaw(exp)}\n• Saldo: ${formatBRLRaw(bal)}\n${ranked[0] ? `Maior categoria: ${ranked[0].cat.nome} (${formatBRLRaw(ranked[0].val)})` : ''}`;
     }
 
     function askAI(text) {
-      const q = String(text || '').trim();
-      if (!q) return;
-      aiMessages.push({ sender: 'user', text: q });
-      aiMessages.push({ sender: 'ai', text: buildAIReply(q) });
+      aiMessages.push({ sender: 'user', text });
+      aiMessages.push({ sender: 'ai', text: buildAIReply(text) });
       renderAIChat();
     }
 
     function handleAIChat(e) {
       e.preventDefault();
-      const input = document.getElementById('aiChatInput');
-      const val = input.value.trim();
-      if (!val) return;
-      input.value = '';
-      askAI(val);
+      const inp = document.getElementById('aiChatInput');
+      const text = inp.value.trim();
+      if (!text) return;
+      inp.value = '';
+      askAI(text);
+    }
+
+    function renderAIChat() {
+      const box = document.getElementById('aiChatMessages');
+      if (!box) return;
+      box.innerHTML = aiMessages.map(m => {
+        const isUser = m.sender === 'user';
+        return `
+          <div class="flex ${isUser ? 'justify-end' : 'justify-start'}">
+            <div class="max-w-[85%] px-3.5 py-2.5 rounded-2xl text-xs leading-relaxed whitespace-pre-line ${
+              isUser ? 'hero-gradient keep-white text-white font-semibold rounded-br-sm' : 'surface-card text-slate-200 rounded-bl-sm'
+            }">${escapeHTML(m.text)}</div>
+          </div>
+        `;
+      }).join('');
+      box.scrollTop = box.scrollHeight;
+    }
+
+    // ==================== PWA: MANIFEST, BRASÃO E INSTALAÇÃO ====================
+    function generatePWAIconDataURL(size) {
+      try {
+        const canvas = document.createElement('canvas');
+        canvas.width = size;
+        canvas.height = size;
+        const ctx = canvas.getContext('2d');
+        const cx = size / 2;
+        const cy = size / 2;
+        const r = size * 0.22;
+
+        // Fundo escuro premium
+        const bgGrad = ctx.createLinearGradient(0, 0, size, size);
+        bgGrad.addColorStop(0, '#161826');
+        bgGrad.addColorStop(1, '#090a10');
+
+        ctx.beginPath();
+        ctx.moveTo(r, 0);
+        ctx.lineTo(size - r, 0);
+        ctx.quadraticCurveTo(size, 0, size, r);
+        ctx.lineTo(size, size - r);
+        ctx.quadraticCurveTo(size, size, size - r, size);
+        ctx.lineTo(r, size);
+        ctx.quadraticCurveTo(0, size, 0, size - r);
+        ctx.lineTo(0, r);
+        ctx.quadraticCurveTo(0, 0, r, 0);
+        ctx.closePath();
+        ctx.fillStyle = bgGrad;
+        ctx.fill();
+
+        // Brilho radial atrás do brasão
+        const glow = ctx.createRadialGradient(cx, cy, size * 0.05, cx, cy, size * 0.45);
+        glow.addColorStop(0, 'rgba(124, 58, 237, 0.35)');
+        glow.addColorStop(1, 'rgba(124, 58, 237, 0)');
+        ctx.fillStyle = glow;
+        ctx.fillRect(0, 0, size, size);
+
+        // Ramos de louro laterais (dourado)
+        ctx.strokeStyle = '#fbbf24';
+        ctx.lineWidth = Math.max(2, size * 0.018);
+        ctx.lineCap = 'round';
+        [-1, 1].forEach(dir => {
+          ctx.beginPath();
+          ctx.arc(cx, cy + size * 0.03, size * 0.36, dir === -1 ? Math.PI * 0.65 : Math.PI * 0.05, dir === -1 ? Math.PI * 0.95 : Math.PI * 0.35);
+          ctx.stroke();
+        });
+
+        // Coroa no topo do brasão
+        const crownY = size * 0.17;
+        const crownW = size * 0.24;
+        const crownH = size * 0.085;
+        ctx.fillStyle = '#fbbf24';
+        ctx.beginPath();
+        ctx.moveTo(cx - crownW / 2, crownY + crownH);
+        ctx.lineTo(cx - crownW / 2, crownY + crownH * 0.25);
+        ctx.lineTo(cx - crownW * 0.22, crownY + crownH * 0.65);
+        ctx.lineTo(cx, crownY);
+        ctx.lineTo(cx + crownW * 0.22, crownY + crownH * 0.65);
+        ctx.lineTo(cx + crownW / 2, crownY + crownH * 0.25);
+        ctx.lineTo(cx + crownW / 2, crownY + crownH);
+        ctx.closePath();
+        ctx.fill();
+
+        // Escudo heráldico central
+        const sTop = size * 0.28;
+        const sBot = size * 0.82;
+        const sHalfW = size * 0.27;
+        const shieldGrad = ctx.createLinearGradient(cx - sHalfW, sTop, cx + sHalfW, sBot);
+        shieldGrad.addColorStop(0, '#2563eb');
+        shieldGrad.addColorStop(0.5, '#7c3aed');
+        shieldGrad.addColorStop(1, '#ec4899');
+
+        ctx.beginPath();
+        ctx.moveTo(cx - sHalfW, sTop + size * 0.03);
+        ctx.quadraticCurveTo(cx, sTop - size * 0.02, cx + sHalfW, sTop + size * 0.03);
+        ctx.lineTo(cx + sHalfW, size * 0.54);
+        ctx.quadraticCurveTo(cx + sHalfW * 0.85, size * 0.72, cx, sBot);
+        ctx.quadraticCurveTo(cx - sHalfW * 0.85, size * 0.72, cx - sHalfW, size * 0.54);
+        ctx.closePath();
+        ctx.fillStyle = shieldGrad;
+        ctx.fill();
+
+        // Borda dourada do escudo
+        ctx.lineWidth = Math.max(2.5, size * 0.022);
+        ctx.strokeStyle = '#fbbf24';
+        ctx.stroke();
+
+        // Monograma "FP" centralizado no brasão
+        ctx.fillStyle = '#ffffff';
+        ctx.font = `800 ${Math.round(size * 0.23)}px "Plus Jakarta Sans", sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('FP', cx, size * 0.53);
+
+        return canvas.toDataURL('image/png');
+      } catch {
+        return '';
+      }
+    }
+
+    function updatePWAInstallUI() {
+      const topBtn = document.getElementById('pwaInstallBtn');
+      const loginWrap = document.getElementById('pwaLoginInstallWrap');
+      if (topBtn) topBtn.classList.toggle('hidden', isPWAInstalled);
+      if (loginWrap) loginWrap.classList.toggle('hidden', isPWAInstalled);
+    }
+
+    function setupPWA() {
+      try {
+        isPWAInstalled = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+        updatePWAInstallUI();
+
+        const icon192 = generatePWAIconDataURL(192);
+        const icon512 = generatePWAIconDataURL(512);
+
+        if (icon192) {
+          const fav = document.getElementById('pwaFavicon');
+          const apple = document.getElementById('pwaAppleIcon');
+          if (fav) fav.href = icon192;
+          if (apple) apple.href = icon192;
+        }
+
+        const manifestObj = {
+          name: 'FluxoPro • Controle Financeiro',
+          short_name: 'FluxoPro',
+          description: 'Controle financeiro pessoal com contas individuais e sincronização em nuvem.',
+          start_url: window.location.href.split('#')[0],
+          scope: './',
+          display: 'standalone',
+          orientation: 'portrait',
+          background_color: '#0b0c12',
+          theme_color: '#0b0c12',
+          icons: [
+            { src: icon192, sizes: '192x192', type: 'image/png', purpose: 'any maskable' },
+            { src: icon512, sizes: '512x512', type: 'image/png', purpose: 'any maskable' }
+          ]
+        };
+
+        const blob = new Blob([JSON.stringify(manifestObj)], { type: 'application/manifest+json' });
+        const manifestURL = URL.createObjectURL(blob);
+        const manifestLink = document.getElementById('pwaManifestLink');
+        if (manifestLink) manifestLink.href = manifestURL;
+
+        if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+          navigator.serviceWorker.register('./sw.js').catch(() => {});
+        }
+      } catch (err) {
+        console.warn('PWA setup warning:', err);
+      }
+
+      window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        deferredInstallPrompt = e;
+        isPWAInstalled = false;
+        updatePWAInstallUI();
+      });
+
+      window.addEventListener('appinstalled', () => {
+        isPWAInstalled = true;
+        deferredInstallPrompt = null;
+        closePWAModal();
+        updatePWAInstallUI();
+        showToast('FluxoPro instalado com sucesso!');
+      });
+    }
+
+    async function triggerPWAInstall() {
+      if (deferredInstallPrompt) {
+        deferredInstallPrompt.prompt();
+        const { outcome } = await deferredInstallPrompt.userChoice;
+        if (outcome === 'accepted') {
+          deferredInstallPrompt = null;
+        }
+      } else {
+        document.getElementById('pwaInstallModal').classList.remove('hidden');
+      }
+    }
+
+    function closePWAModal() {
+      document.getElementById('pwaInstallModal').classList.add('hidden');
     }
 
     // ==================== EXPÕE FUNÇÕES PARA OS BOTÕES HTML ====================
@@ -2009,11 +2250,14 @@
       copyWhatsAppSummary,
       exportPeriodCSV,
       askAI,
-      handleAIChat
+      handleAIChat,
+      triggerPWAInstall,
+      closePWAModal
     });
 
     // ==================== INICIALIZAÇÃO ====================
     applyTheme();
+    setupPWA();
 
     onAuthStateChanged(auth, (user) => {
       document.getElementById('authLoading').classList.add('hidden');
