@@ -931,6 +931,30 @@
   <!-- TOAST DISCRETO -->
   <div id="toast" class="fixed top-16 left-1/2 -translate-x-1/2 z-[60] px-4 py-2 rounded-full bg-[#1a1c29] border border-white/10 text-xs font-semibold text-white shadow-xl opacity-0 pointer-events-none transition-opacity duration-200 whitespace-nowrap"></div>
 
+  <!-- ==================== MODAL: DIAGNÓSTICO DA NUVEM ==================== -->
+  <div id="cloudDiagModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-5">
+    <div class="w-full max-w-[350px] surface-card rounded-3xl p-5 space-y-4 anim-fade">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <i class="fa-solid fa-cloud text-violet-400"></i>
+          <h3 class="text-sm font-extrabold text-white">Status da Nuvem</h3>
+        </div>
+        <button type="button" onclick="closeCloudDiagModal()" class="w-7 h-7 rounded-full bg-white/5 flex items-center justify-center text-slate-400">
+          <i class="fa-solid fa-xmark text-xs"></i>
+        </button>
+      </div>
+      <div id="cloudDiagBody" class="p-3.5 rounded-2xl bg-[#0b0c12] border border-white/[0.06] text-[11px] space-y-1.5 text-slate-300 break-words"></div>
+      <div class="grid grid-cols-2 gap-2.5">
+        <button type="button" onclick="closeCloudDiagModal()" class="py-2.5 rounded-2xl bg-white/5 text-xs font-bold text-slate-300">
+          Fechar
+        </button>
+        <button type="button" onclick="forceSyncAndShowDiag()" class="py-2.5 rounded-2xl hero-gradient keep-white text-white text-xs font-bold">
+          Forçar Sincronia
+        </button>
+      </div>
+    </div>
+  </div>
+
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
     import {
@@ -965,7 +989,7 @@
     const firebaseApp = initializeApp(firebaseConfig);
     const auth = getAuth(firebaseApp);
     const db = initializeFirestore(firebaseApp, {
-      experimentalAutoDetectLongPolling: true
+      experimentalForceLongPolling: true
     });
 
     // ==================== CONSTANTES & ESTADO GLOBAL ====================
@@ -973,6 +997,9 @@
     const REMEMBER_EMAIL_KEY = 'fluxopro_remember_email_v1';
     const BIOMETRIC_CRED_KEY = 'fluxopro_bio_cred_v1';
     const BIOMETRIC_USER_KEY = 'fluxopro_bio_user_v1';
+    const LOCAL_BACKUP_PREFIX = 'fluxopro_backup_uid_';
+
+    const CATEGORY_COLORS = ['#f97316', '#3b82f6', '#8b5cf6', '#ec4899', '#10b981', '#06b6d4', '#eab308', '#f43f5e'];
 
     const DEFAULT_DB = {
       categorias: [
@@ -987,17 +1014,15 @@
       lancamentos: []
     };
 
-    const CATEGORY_COLORS = ['#f97316', '#3b82f6', '#8b5cf6', '#ec4899', '#10b981', '#06b6d4', '#eab308', '#ef4444'];
-
     let appDB = structuredClone(DEFAULT_DB);
     let currentUser = null;
     let unsubscribeUserDoc = null;
-    let lastCloudError = '';
-    let authMode = 'login';
     let isLightTheme = false;
     let isPrivacyMode = false;
     let showAllPeriods = false;
     let currentFilter = 'all';
+    let authMode = 'login';
+    let lastCloudError = '';
     let currentTxType = 'expense';
     let currentTxPaid = true;
     let pendingDeleteId = null;
@@ -1268,6 +1293,27 @@
     }
 
     // ==================== SINCRONIZAÇÃO EM TEMPO REAL (FIRESTORE) ====================
+    function getLocalBackupKey(uid) {
+      return `${LOCAL_BACKUP_PREFIX}${uid}`;
+    }
+
+    function saveLocalBackup(uid) {
+      if (!uid) return;
+      try {
+        localStorage.setItem(getLocalBackupKey(uid), JSON.stringify(appDB));
+      } catch {}
+    }
+
+    function loadLocalBackup(uid) {
+      if (!uid) return null;
+      try {
+        const raw = localStorage.getItem(getLocalBackupKey(uid));
+        return raw ? JSON.parse(raw) : null;
+      } catch {
+        return null;
+      }
+    }
+
     function setSyncStatus(state, text) {
       const dot = document.getElementById('syncDot');
       const label = document.getElementById('syncLabel');
@@ -1282,35 +1328,56 @@
       dot.className = `w-1.5 h-1.5 rounded-full ${colors[state] || colors.local}`;
     }
 
+    function withTimeout(promise, ms = 10000) {
+      return Promise.race([
+        promise,
+        new Promise((_, reject) => setTimeout(() => reject({ code: 'timeout', message: 'Tempo esgotado ao conectar ao Firestore' }), ms))
+      ]);
+    }
+
     async function startUserSync(user) {
       if (unsubscribeUserDoc) unsubscribeUserDoc();
       setSyncStatus('syncing', 'Conectando');
       lastCloudError = '';
 
+      const cached = loadLocalBackup(user.uid);
+      if (cached) {
+        appDB = {
+          categorias: Array.isArray(cached.categorias) && cached.categorias.length ? cached.categorias : structuredClone(DEFAULT_DB.categorias),
+          lancamentos: Array.isArray(cached.lancamentos) ? cached.lancamentos : []
+        };
+        renderAll();
+      }
+
       const userRef = doc(db, 'usuarios', user.uid);
 
       try {
-        const initialSnap = await getDoc(userRef);
+        const initialSnap = await withTimeout(getDoc(userRef), 10000);
         if (initialSnap.exists()) {
           const data = initialSnap.data();
-          appDB = {
-            categorias: Array.isArray(data.categorias) && data.categorias.length
-              ? data.categorias
-              : structuredClone(DEFAULT_DB.categorias),
-            lancamentos: Array.isArray(data.lancamentos) ? data.lancamentos : []
-          };
-          renderAll();
+          const cloudTx = Array.isArray(data.lancamentos) ? data.lancamentos : [];
+          if (cloudTx.length === 0 && appDB.lancamentos.length > 0) {
+            await saveToCloud();
+          } else {
+            appDB = {
+              categorias: Array.isArray(data.categorias) && data.categorias.length
+                ? data.categorias
+                : structuredClone(DEFAULT_DB.categorias),
+              lancamentos: cloudTx
+            };
+            saveLocalBackup(user.uid);
+            renderAll();
+          }
           setSyncStatus('ok', 'Nuvem');
         } else {
-          appDB = structuredClone(DEFAULT_DB);
+          if (!cached) appDB = structuredClone(DEFAULT_DB);
           renderAll();
           await saveToCloud();
         }
       } catch (err) {
         console.error('Erro leitura inicial Firestore:', err);
-        lastCloudError = err.code || err.message || 'erro desconhecido';
+        lastCloudError = `${err.code || 'erro'}: ${err.message || ''}`;
         setSyncStatus('error', 'Erro nuvem');
-        showToast(`Falha nuvem: ${lastCloudError}`);
       }
 
       unsubscribeUserDoc = onSnapshot(
@@ -1324,52 +1391,73 @@
               : structuredClone(DEFAULT_DB.categorias),
             lancamentos: Array.isArray(data.lancamentos) ? data.lancamentos : []
           };
+          saveLocalBackup(user.uid);
           lastCloudError = '';
           renderAll();
           setSyncStatus('ok', 'Nuvem');
         },
         (err) => {
           console.error('Erro Firestore onSnapshot:', err);
-          lastCloudError = err.code || err.message || 'erro';
+          lastCloudError = `${err.code || 'erro'}: ${err.message || ''}`;
           setSyncStatus('error', 'Erro nuvem');
-          showToast(`Erro sincronização: ${lastCloudError}`);
         }
       );
     }
 
     async function saveToCloud() {
       if (!currentUser) return false;
+      saveLocalBackup(currentUser.uid);
       setSyncStatus('syncing', 'Salvando');
       try {
         const userRef = doc(db, 'usuarios', currentUser.uid);
-        await setDoc(userRef, {
+        await withTimeout(setDoc(userRef, {
           nome: currentUser.displayName || '',
           email: currentUser.email || '',
           categorias: appDB.categorias,
           lancamentos: appDB.lancamentos,
           atualizadoEm: new Date().toISOString()
-        }, { merge: true });
+        }, { merge: true }), 10000);
         lastCloudError = '';
         setSyncStatus('ok', 'Nuvem');
         return true;
       } catch (err) {
         console.error('Erro ao salvar no Firestore:', err);
-        lastCloudError = err.code || err.message || 'erro ao salvar';
+        lastCloudError = `${err.code || 'erro'}: ${err.message || ''}`;
         setSyncStatus('error', 'Erro nuvem');
-        showToast(`Erro ao salvar: ${lastCloudError}`);
         return false;
       }
     }
 
+    function renderCloudDiagBody() {
+      const body = document.getElementById('cloudDiagBody');
+      if (!body) return;
+      body.innerHTML = `
+        <p><strong class="text-white">Conta:</strong> ${escapeHTML(currentUser?.email || 'Desconectado')}</p>
+        <p><strong class="text-white">Domínio atual:</strong> ${escapeHTML(window.location.hostname || 'local')}</p>
+        <p><strong class="text-white">Lançamentos locais:</strong> ${appDB.lancamentos.length}</p>
+        <p><strong class="text-white">Status:</strong> ${lastCloudError
+          ? `<span class="text-rose-400 font-bold">${escapeHTML(lastCloudError)}</span>`
+          : `<span class="text-emerald-400 font-bold">Conectado e sincronizado com Firestore</span>`}</p>
+      `;
+    }
+
+    function closeCloudDiagModal() {
+      document.getElementById('cloudDiagModal').classList.add('hidden');
+    }
+
+    async function forceSyncAndShowDiag() {
+      if (!currentUser) return;
+      await saveToCloud();
+      renderCloudDiagBody();
+      if (!lastCloudError) showToast('Nuvem sincronizada com sucesso!');
+    }
+
     async function manualSyncNow() {
       if (!currentUser) return;
-      if (lastCloudError) {
-        showToast(`Erro atual: ${lastCloudError}`);
-      }
-      const ok = await saveToCloud();
-      if (ok) {
-        showToast(`Sincronizado (${currentUser.email})`);
-      }
+      document.getElementById('cloudDiagModal').classList.remove('hidden');
+      renderCloudDiagBody();
+      await saveToCloud();
+      renderCloudDiagBody();
     }
 
     // ==================== NAVEGAÇÃO & PERÍODO ====================
@@ -2435,6 +2523,8 @@
       verifyBiometricUnlock,
       logoutFromBiometricGate,
       manualSyncNow,
+      closeCloudDiagModal,
+      forceSyncAndShowDiag,
       switchTab,
       shiftMonth,
       toggleAllPeriods,
