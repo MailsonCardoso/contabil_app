@@ -323,6 +323,11 @@
             <span>Instalar</span>
           </button>
 
+          <button type="button" onclick="openHelpModal()" title="Guia de funções do sistema"
+            class="w-8 h-8 rounded-full bg-[#13141d] border border-white/[0.08] flex items-center justify-center text-slate-400 hover:text-white active:scale-90 transition">
+            <i class="fa-solid fa-question text-[11px]"></i>
+          </button>
+
           <button type="button" onclick="toggleTheme()" title="Alternar fundo escuro / branco"
             class="w-8 h-8 rounded-full bg-[#13141d] border border-white/[0.08] flex items-center justify-center text-slate-400 hover:text-white active:scale-90 transition">
             <i class="theme-toggle-icon fa-regular fa-sun text-[11px]"></i>
@@ -864,6 +869,79 @@
     </div>
   </div>
 
+  <!-- ==================== MODAL: GUIA DE FUNÇÕES DO SISTEMA ==================== -->
+  <div id="helpModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-end justify-center">
+    <div class="w-full max-w-[440px] surface-card rounded-t-3xl p-5 max-h-[88vh] flex flex-col anim-slide-up">
+      <div class="w-10 h-1 rounded-full bg-slate-500/40 mx-auto mb-3 shrink-0"></div>
+      <div class="flex items-center justify-between mb-3 shrink-0">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-2xl hero-gradient keep-white text-white flex items-center justify-center shadow">
+            <i class="fa-solid fa-book-open text-xs"></i>
+          </div>
+          <div>
+            <h3 class="text-sm font-extrabold text-white">Como funciona o FluxoPro</h3>
+            <p class="text-[11px] text-slate-400">Guia rápido das ferramentas do aplicativo</p>
+          </div>
+        </div>
+        <button type="button" onclick="closeHelpModal()" class="w-8 h-8 rounded-full bg-white/5 flex items-center justify-center text-slate-400">
+          <i class="fa-solid fa-xmark text-xs"></i>
+        </button>
+      </div>
+
+      <div class="flex-1 overflow-y-auto space-y-2.5 pr-0.5 text-xs">
+        <div class="p-3.5 rounded-2xl bg-[#0b0c12] border border-white/[0.06] space-y-1">
+          <p class="font-bold text-violet-400 flex items-center gap-2">
+            <i class="fa-solid fa-wallet"></i><span>Saldo atual & Previsão</span>
+          </p>
+          <p class="text-slate-400 leading-relaxed">
+            O <strong>Saldo atual</strong> considera apenas o que já foi <em>Pago</em> ou <em>Recebido</em>. A <strong>Previsão fim do mês</strong> soma também os lançamentos marcados como <em>A pagar / A receber</em>.
+          </p>
+        </div>
+
+        <div class="p-3.5 rounded-2xl bg-[#0b0c12] border border-white/[0.06] space-y-1">
+          <p class="font-bold text-orange-400 flex items-center gap-2">
+            <i class="fa-solid fa-plus-circle"></i><span>Lançamentos & Parcelamento</span>
+          </p>
+          <p class="text-slate-400 leading-relaxed">
+            Toque no botão <strong>+</strong> central para registrar entradas ou saídas. Ative <strong>Parcelado ou Fixo</strong> para repetir automaticamente pelos próximos meses (dividindo ou mantendo o valor mensal).
+          </p>
+        </div>
+
+        <div class="p-3.5 rounded-2xl bg-[#0b0c12] border border-white/[0.06] space-y-1">
+          <p class="font-bold text-emerald-400 flex items-center gap-2">
+            <i class="fa-solid fa-bullseye"></i><span>Orçamento & Metas por Categoria</span>
+          </p>
+          <p class="text-slate-400 leading-relaxed">
+            Na aba <strong>Metas</strong>, toque em uma categoria para definir o <strong>teto máximo de gasto mensal</strong>. O painel calcula quanto você já consumiu e avisa se alguma categoria passar do limite.
+          </p>
+        </div>
+
+        <div class="p-3.5 rounded-2xl bg-[#0b0c12] border border-white/[0.06] space-y-1">
+          <p class="font-bold text-blue-400 flex items-center gap-2">
+            <i class="fa-solid fa-receipt"></i><span>Extrato, WhatsApp & CSV</span>
+          </p>
+          <p class="text-slate-400 leading-relaxed">
+            Na aba <strong>Extrato</strong>, filtre por despesas, receitas ou pendentes, dê baixa rápida no botão <strong>✓</strong>, copie o resumo pronto para o <strong>WhatsApp</strong> ou baixe a planilha <strong>CSV</strong>.
+          </p>
+        </div>
+
+        <div class="p-3.5 rounded-2xl bg-[#0b0c12] border border-white/[0.06] space-y-1">
+          <p class="font-bold text-pink-400 flex items-center gap-2">
+            <i class="fa-solid fa-wand-magic-sparkles"></i><span>Consultor IA & Sincronização</span>
+          </p>
+          <p class="text-slate-400 leading-relaxed">
+            A aba <strong>IA</strong> analisa seus números reais do período para apontar maiores gastos e contas pendentes. Todos os seus dados ficam salvos na sua conta e sincronizam entre celular e computador.
+          </p>
+        </div>
+      </div>
+
+      <button type="button" onclick="closeHelpModal()"
+        class="w-full py-3 rounded-2xl hero-gradient keep-white text-white text-xs font-bold mt-3 shrink-0">
+        Entendi
+      </button>
+    </div>
+  </div>
+
   <!-- ==================== MODAL: INSTALAR PWA (ANDROID & iPHONE) ==================== -->
   <div id="pwaInstallModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-end justify-center">
     <div class="w-full max-w-[440px] surface-card rounded-t-3xl p-5 space-y-4 anim-slide-up">
@@ -1155,6 +1233,14 @@
       const show = inp.type === 'password';
       inp.type = show ? 'text' : 'password';
       if (eye) eye.className = show ? 'fa-regular fa-eye-slash text-sm' : 'fa-regular fa-eye text-sm';
+    }
+
+    function openHelpModal() {
+      document.getElementById('helpModal').classList.remove('hidden');
+    }
+
+    function closeHelpModal() {
+      document.getElementById('helpModal').classList.add('hidden');
     }
 
     function openAccountModal() {
@@ -2364,6 +2450,8 @@
     Object.assign(window, {
       toggleTheme,
       togglePasswordVisibility,
+      openHelpModal,
+      closeHelpModal,
       openAccountModal,
       closeAccountModal,
       setAuthMode,
