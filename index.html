@@ -221,7 +221,7 @@
         <p class="text-xs text-slate-400">Verificando acesso...</p>
       </div>
 
-      <!-- Cartão de Autenticação -->
+      <!-- Cartão de Login / Cadastro -->
       <div id="authCard" class="hidden surface-card rounded-3xl p-5 space-y-4">
         <div class="grid grid-cols-2 gap-1.5 p-1 rounded-2xl bg-[#0b0c12] border border-white/[0.06]">
           <button type="button" id="tabAuthLogin" onclick="setAuthMode('login')"
@@ -230,23 +230,33 @@
             class="py-2 rounded-xl text-xs font-semibold text-slate-400 transition">Criar conta</button>
         </div>
 
-        <form onsubmit="handleAuthSubmit(event)" class="space-y-3">
+        <form onsubmit="handleAuthSubmit(event)" class="space-y-3" autocomplete="on">
           <div id="authNameWrap" class="hidden">
-            <label class="block text-[11px] font-semibold text-slate-400 mb-1">Seu nome</label>
-            <input id="authName" type="text" placeholder="Ex: Mailson Cardoso"
+            <label for="authName" class="block text-[11px] font-semibold text-slate-400 mb-1">Seu nome</label>
+            <input id="authName" name="name" type="text" autocomplete="name" placeholder="Ex: Mailson Cardoso"
               class="w-full px-3.5 py-2.5 rounded-2xl bg-[#0b0c12] border border-white/[0.08] text-xs font-medium text-white placeholder-slate-500 outline-none focus:border-violet-500" />
           </div>
 
           <div>
-            <label class="block text-[11px] font-semibold text-slate-400 mb-1">E-mail</label>
-            <input id="authEmail" type="email" required autocomplete="email" placeholder="seu@email.com"
+            <label for="authEmail" class="block text-[11px] font-semibold text-slate-400 mb-1">E-mail</label>
+            <input id="authEmail" name="email" type="email" required autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="seu@email.com"
               class="w-full px-3.5 py-2.5 rounded-2xl bg-[#0b0c12] border border-white/[0.08] text-xs font-medium text-white placeholder-slate-500 outline-none focus:border-violet-500" />
           </div>
 
           <div>
-            <label class="block text-[11px] font-semibold text-slate-400 mb-1">Senha</label>
-            <input id="authPassword" type="password" required minlength="6" autocomplete="current-password" placeholder="Mínimo 6 caracteres"
+            <label for="authPassword" class="block text-[11px] font-semibold text-slate-400 mb-1">Senha</label>
+            <input id="authPassword" name="password" type="password" required minlength="6" autocomplete="current-password" placeholder="Mínimo 6 caracteres"
               class="w-full px-3.5 py-2.5 rounded-2xl bg-[#0b0c12] border border-white/[0.08] text-xs font-medium text-white placeholder-slate-500 outline-none focus:border-violet-500" />
+          </div>
+
+          <div class="flex items-center justify-between pt-0.5">
+            <label class="inline-flex items-center gap-2 cursor-pointer select-none">
+              <input id="rememberEmailCheck" type="checkbox" checked class="w-3.5 h-3.5 rounded accent-violet-500" />
+              <span class="text-[11px] font-medium text-slate-400">Lembrar meu e-mail</span>
+            </label>
+            <span class="text-[10px] font-semibold text-emerald-400 flex items-center gap-1">
+              <i class="fa-solid fa-fingerprint"></i> Face ID / Digital
+            </span>
           </div>
 
           <p id="authFeedback" class="hidden text-[11px] font-semibold px-1"></p>
@@ -310,6 +320,11 @@
           <button type="button" onclick="toggleTheme()" title="Alternar fundo escuro / branco"
             class="w-8 h-8 rounded-full bg-[#13141d] border border-white/[0.08] flex items-center justify-center text-slate-400 hover:text-white active:scale-90 transition">
             <i class="theme-toggle-icon fa-regular fa-sun text-[11px]"></i>
+          </button>
+
+          <button type="button" id="biometricLockBtn" onclick="toggleBiometricLock()" title="Ativar / Desativar bloqueio por Face ID / Digital"
+            class="w-8 h-8 rounded-full bg-[#13141d] border border-white/[0.08] flex items-center justify-center text-slate-400 hover:text-white active:scale-90 transition">
+            <i class="fa-solid fa-fingerprint text-[11px]"></i>
           </button>
 
           <button type="button" id="logoutBtn" onclick="logout()" title="Sair da conta"
@@ -879,8 +894,8 @@
         <div class="p-3.5 rounded-2xl bg-[#0b0c12] border border-white/[0.06] space-y-1">
           <p class="font-bold text-blue-400"><i class="fa-brands fa-apple mr-1.5"></i>No iPhone (Safari)</p>
           <p class="text-slate-400 leading-relaxed">
-            1. Toque no botão <strong>Compartilhar</strong> na barra inferior.<br />
-            2. Role e toque em <strong>"Adicionar à Tela de Início"</strong>.
+            1. Toque no ícone <strong>Compartilhar</strong> (<i class="fa-solid fa-arrow-up-from-bracket"></i>) na barra inferior.<br />
+            2. Role para baixo e toque em <strong>"Adicionar à Tela de Início"</strong>.
           </p>
         </div>
       </div>
@@ -888,6 +903,27 @@
       <button type="button" onclick="closePWAModal()"
         class="w-full py-3 rounded-2xl hero-gradient keep-white text-white text-xs font-bold">
         Entendi
+      </button>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: BLOQUEIO BIOMÉTRICO (FACE ID / DIGITAL) ==================== -->
+  <div id="biometricGateModal" class="hidden fixed inset-0 z-[55] bg-[#0b0c12]/95 backdrop-blur-xl flex items-center justify-center p-6">
+    <div class="w-full max-w-[310px] surface-card rounded-3xl p-6 text-center space-y-4 anim-fade">
+      <div class="w-16 h-16 rounded-3xl hero-gradient keep-white text-white flex items-center justify-center mx-auto text-2xl shadow-lg shadow-violet-600/30">
+        <i class="fa-solid fa-fingerprint"></i>
+      </div>
+      <div>
+        <h3 class="text-base font-extrabold text-white">FluxoPro Protegido</h3>
+        <p id="biometricGateEmail" class="text-xs text-slate-400 mt-1">Confirme sua biometria para continuar</p>
+      </div>
+      <button type="button" onclick="verifyBiometricUnlock()"
+        class="w-full py-3 rounded-2xl hero-gradient keep-white text-white text-xs font-bold shadow-lg shadow-violet-600/20 active:scale-95 transition">
+        Desbloquear com Face ID / Digital
+      </button>
+      <button type="button" onclick="logoutFromBiometricGate()"
+        class="text-[11px] font-semibold text-slate-400 hover:text-white">
+        Entrar com outra conta
       </button>
     </div>
   </div>
@@ -958,96 +994,73 @@
     let isLightTheme = false;
     let deferredInstallPrompt = null;
     let isPWAInstalled = false;
+    let biometricUnlockedThisSession = false;
+
+    const REMEMBER_EMAIL_KEY = 'fluxopro_saved_email';
+    const BIOMETRIC_CRED_KEY = 'fluxopro_bio_cred_id';
+    const BIOMETRIC_USER_KEY = 'fluxopro_bio_uid';
 
     const nowDate = new Date();
     let selectedYear = nowDate.getFullYear();
     let selectedMonth = nowDate.getMonth();
     let showAllPeriods = false;
 
-    const aiMessages = [
-      {
-        sender: 'ai',
-        text: 'Olá! Sou o consultor do FluxoPro. Já estou conectado aos seus lançamentos — pergunte sobre seu saldo, maior gasto, contas pendentes ou dicas de economia!'
-      }
+    let aiMessages = [
+      { sender: 'ai', text: 'Olá! Sou o Consultor FluxoPro. Pergunte sobre seu saldo, maiores gastos, contas pendentes ou dicas para economizar.' }
     ];
 
-    // ==================== TEMA ESCURO / CLARO ====================
-    function applyTheme() {
-      document.body.classList.toggle('light-theme', isLightTheme);
-      document.querySelectorAll('.theme-toggle-icon').forEach(icon => {
-        icon.className = isLightTheme
-          ? 'theme-toggle-icon fa-regular fa-moon text-[11px]'
-          : 'theme-toggle-icon fa-regular fa-sun text-[11px]';
-      });
-      const metaTheme = document.querySelector('meta[name="theme-color"]');
-      if (metaTheme) metaTheme.setAttribute('content', isLightTheme ? '#f8fafc' : '#0b0c12');
-    }
-
-    function toggleTheme() {
-      isLightTheme = !isLightTheme;
-      applyTheme();
-      if (navigator.vibrate) navigator.vibrate(10);
-    }
-
-    // ==================== UTILITÁRIOS DE DATA & MOEDA ====================
-    function formatBRL(val) {
-      if (isPrivacyMode) return 'R$ •••••';
-      return new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(Number(val) || 0);
+    // ==================== UTILITÁRIOS ====================
+    function escapeHTML(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
     }
 
     function formatBRLRaw(val) {
       return new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(Number(val) || 0);
     }
 
-    function maskCurrencyInput(input) {
-      const digits = String(input.value || '').replace(/\D/g, '');
-      const num = (parseInt(digits || '0', 10) / 100);
-      input.value = formatBRLRaw(num);
+    function formatBRL(val) {
+      if (isPrivacyMode) return 'R$ •••••';
+      return formatBRLRaw(val);
     }
 
     function parseCurrencyValue(str) {
       const digits = String(str || '').replace(/\D/g, '');
-      return parseInt(digits || '0', 10) / 100;
+      return digits ? parseInt(digits, 10) / 100 : 0;
+    }
+
+    function maskCurrencyInput(input) {
+      const digits = String(input.value || '').replace(/\D/g, '');
+      const num = digits ? parseInt(digits, 10) / 100 : 0;
+      input.value = formatBRLRaw(num);
     }
 
     function todayISO() {
       const d = new Date();
-      const y = d.getFullYear();
-      const m = String(d.getMonth() + 1).padStart(2, '0');
-      const day = String(d.getDate()).padStart(2, '0');
-      return `${y}-${m}-${day}`;
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
     }
 
-    function formatDateBR(iso) {
-      if (!iso) return '';
-      const [y, m, d] = String(iso).split('-');
-      return `${d}/${m}/${y}`;
-    }
-
-    function addMonthsISO(iso, offset) {
-      const [y, m, d] = String(iso).split('-').map(Number);
-      const dt = new Date(y, (m - 1) + offset, 1);
+    function addMonthsISO(isoDate, monthsToAdd) {
+      const [y, m, d] = String(isoDate).split('-').map(Number);
+      const dt = new Date(y, (m - 1) + monthsToAdd, 1);
       const lastDay = new Date(dt.getFullYear(), dt.getMonth() + 1, 0).getDate();
-      dt.setDate(Math.min(d || 1, lastDay));
-      return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
+      const safeDay = Math.min(d || 1, lastDay);
+      return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(safeDay).padStart(2, '0')}`;
     }
 
-    function isTxPaid(tx) {
-      return tx.pago !== false;
-    }
-
-    function isTxOverdue(tx) {
-      return !isTxPaid(tx) && tx.data && tx.data < todayISO();
-    }
-
-    function getCategoryById(id) {
-      return appDB.categorias.find(c => c.id === id) || { id: 'outros', nome: 'Outros', cor: '#64748b', orcamento: 0 };
+    function formatDateBR(isoDate) {
+      if (!isoDate) return '';
+      const parts = String(isoDate).split('-');
+      return parts.length === 3 ? `${parts[2]}/${parts[1]}/${parts[0]}` : isoDate;
     }
 
     function getMonthLabel() {
       if (showAllPeriods) return 'Todos os períodos';
       const dt = new Date(selectedYear, selectedMonth, 1);
-      return dt.toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' }).replace(' de ', ' ');
+      return dt.toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' });
     }
 
     function getFilteredByPeriod() {
@@ -1056,91 +1069,143 @@
       return appDB.lancamentos.filter(t => String(t.data || '').startsWith(prefix));
     }
 
-    function escapeHTML(str) {
-      return String(str || '').replace(/[&<>"']/g, m => ({
-        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-      }[m]));
+    function getCategoryById(id) {
+      return appDB.categorias.find(c => c.id === id) || { id: 'outros', nome: 'Outros', cor: '#64748b', orcamento: 0 };
     }
 
+    function isTxPaid(tx) {
+      return tx.pago !== false;
+    }
+
+    function isTxOverdue(tx) {
+      if (isTxPaid(tx)) return false;
+      return String(tx.data || '') < todayISO();
+    }
+
+    let toastTimer = null;
     function showToast(msg) {
-      const t = document.getElementById('toast');
-      t.textContent = msg;
-      t.style.opacity = '1';
-      clearTimeout(window._toastTimer);
-      window._toastTimer = setTimeout(() => { t.style.opacity = '0'; }, 2400);
+      const el = document.getElementById('toast');
+      if (!el) return;
+      el.textContent = msg;
+      el.style.opacity = '1';
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => { el.style.opacity = '0'; }, 2400);
     }
 
-    // ==================== AUTENTICAÇÃO FIREBASE ====================
+    // ==================== TEMA CLARO / ESCURO ====================
+    function applyTheme() {
+      try {
+        const saved = localStorage.getItem('fluxopro_theme');
+        isLightTheme = saved === 'light';
+      } catch {
+        isLightTheme = false;
+      }
+      document.body.classList.toggle('light-theme', isLightTheme);
+      const metaTheme = document.querySelector('meta[name="theme-color"]');
+      if (metaTheme) metaTheme.setAttribute('content', isLightTheme ? '#f8fafc' : '#0b0c12');
+      document.querySelectorAll('.theme-toggle-icon').forEach(ic => {
+        ic.className = isLightTheme
+          ? 'theme-toggle-icon fa-solid fa-moon text-xs'
+          : 'theme-toggle-icon fa-regular fa-sun text-xs';
+      });
+    }
+
+    function toggleTheme() {
+      isLightTheme = !isLightTheme;
+      try {
+        localStorage.setItem('fluxopro_theme', isLightTheme ? 'light' : 'dark');
+      } catch {}
+      applyTheme();
+    }
+
+    // ==================== AUTENTICAÇÃO (FIREBASE AUTH) ====================
     function showAuthFeedback(msg, isSuccess = false) {
       const el = document.getElementById('authFeedback');
+      if (!el) return;
       el.textContent = msg;
       el.className = `text-[11px] font-semibold px-1 ${isSuccess ? 'text-emerald-400' : 'text-rose-400'}`;
       el.classList.remove('hidden');
     }
 
-    function clearAuthFeedback() {
+    function hideAuthFeedback() {
       const el = document.getElementById('authFeedback');
-      el.textContent = '';
-      el.classList.add('hidden');
+      if (el) el.classList.add('hidden');
     }
 
     function setAuthMode(mode) {
       authMode = mode;
-      clearAuthFeedback();
-      const isReg = mode === 'register';
-      document.getElementById('authNameWrap').classList.toggle('hidden', !isReg);
-      document.getElementById('forgotWrap').classList.toggle('hidden', isReg);
-      document.getElementById('authSubtitle').textContent = isReg
-        ? 'Crie sua conta individual gratuita'
-        : 'Entre na sua conta para acessar seus dados';
-      document.getElementById('authSubmitBtn').textContent = isReg ? 'Criar minha conta' : 'Entrar';
-      document.getElementById('authPassword').setAttribute('autocomplete', isReg ? 'new-password' : 'current-password');
-
+      hideAuthFeedback();
       const tabLogin = document.getElementById('tabAuthLogin');
       const tabReg = document.getElementById('tabAuthRegister');
-      if (isReg) {
+      const nameWrap = document.getElementById('authNameWrap');
+      const nameInput = document.getElementById('authName');
+      const passInput = document.getElementById('authPassword');
+      const subtitle = document.getElementById('authSubtitle');
+      const submitBtn = document.getElementById('authSubmitBtn');
+      const forgotWrap = document.getElementById('forgotWrap');
+
+      if (mode === 'register') {
         tabReg.className = 'py-2 rounded-xl text-xs font-bold hero-gradient keep-white text-white transition';
         tabLogin.className = 'py-2 rounded-xl text-xs font-semibold text-slate-400 transition';
+        nameWrap.classList.remove('hidden');
+        nameInput.required = true;
+        if (passInput) passInput.setAttribute('autocomplete', 'new-password');
+        subtitle.textContent = 'Crie sua conta gratuita e sincronize na nuvem';
+        submitBtn.textContent = 'Criar minha conta';
+        forgotWrap.classList.add('hidden');
       } else {
         tabLogin.className = 'py-2 rounded-xl text-xs font-bold hero-gradient keep-white text-white transition';
         tabReg.className = 'py-2 rounded-xl text-xs font-semibold text-slate-400 transition';
+        nameWrap.classList.add('hidden');
+        nameInput.required = false;
+        if (passInput) passInput.setAttribute('autocomplete', 'current-password');
+        subtitle.textContent = 'Entre na sua conta para acessar seus dados';
+        submitBtn.textContent = 'Entrar';
+        forgotWrap.classList.remove('hidden');
       }
     }
 
     function translateAuthError(code) {
       const map = {
-        'auth/invalid-credential': 'E-mail ou senha incorretos.',
+        'auth/invalid-email': 'E-mail inválido. Verifique o endereço digitado.',
         'auth/user-not-found': 'Nenhuma conta encontrada com este e-mail.',
-        'auth/wrong-password': 'Senha incorreta.',
-        'auth/email-already-in-use': 'Este e-mail já está cadastrado. Tente na aba Entrar.',
-        'auth/weak-password': 'A senha deve ter pelo menos 6 caracteres.',
-        'auth/invalid-email': 'Digite um endereço de e-mail válido.',
-        'auth/too-many-requests': 'Muitas tentativas. Aguarde alguns minutos.',
-        'auth/operation-not-allowed': 'Ative o login por E-mail/senha no console do Firebase (Authentication → Sign-in method).',
-        'auth/network-request-failed': 'Sem conexão com a internet ou bloqueio de rede.',
-        'permission-denied': 'Acesso negado no Firestore. Publique as Regras no console do Firebase.'
+        'auth/wrong-password': 'Senha incorreta. Tente novamente.',
+        'auth/invalid-credential': 'E-mail ou senha incorretos.',
+        'auth/email-already-in-use': 'Este e-mail já está cadastrado. Use a aba Entrar.',
+        'auth/weak-password': 'A senha precisa ter pelo menos 6 caracteres.',
+        'auth/too-many-requests': 'Muitas tentativas seguidas. Aguarde alguns instantes.',
+        'auth/network-request-failed': 'Sem conexão com a internet.',
+        'auth/configuration-not-found': 'Ative o provedor E-mail/senha em Authentication no painel do Firebase.'
       };
-      return map[code] || `Não foi possível concluir (${code || 'erro desconhecido'}).`;
+      return map[code] || `Não foi possível concluir (${code || 'erro'}).`;
     }
 
     async function handleAuthSubmit(e) {
       e.preventDefault();
-      clearAuthFeedback();
+      hideAuthFeedback();
+
       const email = document.getElementById('authEmail').value.trim();
       const password = document.getElementById('authPassword').value;
       const nome = document.getElementById('authName').value.trim();
+      const rememberEmail = document.getElementById('rememberEmailCheck')?.checked;
       const btn = document.getElementById('authSubmitBtn');
 
       btn.disabled = true;
       btn.textContent = authMode === 'register' ? 'Criando conta...' : 'Entrando...';
 
       try {
+        try {
+          if (rememberEmail && email) localStorage.setItem(REMEMBER_EMAIL_KEY, email);
+          else localStorage.removeItem(REMEMBER_EMAIL_KEY);
+        } catch {}
+
         if (authMode === 'register') {
           if (!nome) {
             showAuthFeedback('Informe seu nome para criar a conta.');
             return;
           }
           const cred = await createUserWithEmailAndPassword(auth, email, password);
+          biometricUnlockedThisSession = true;
           try {
             await updateProfile(cred.user, { displayName: nome });
           } catch (profErr) {
@@ -1161,6 +1226,7 @@
           showToast(`Bem-vindo(a), ${nome}!`);
         } else {
           await signInWithEmailAndPassword(auth, email, password);
+          biometricUnlockedThisSession = true;
         }
       } catch (err) {
         console.error('Auth error:', err);
@@ -2210,6 +2276,122 @@
       document.getElementById('pwaInstallModal').classList.add('hidden');
     }
 
+    // ==================== BIOMETRIA NATIVA (FACE ID / DIGITAL) ====================
+    function bufToBase64Url(buf) {
+      const bytes = new Uint8Array(buf);
+      let str = '';
+      for (let i = 0; i < bytes.byteLength; i++) str += String.fromCharCode(bytes[i]);
+      return btoa(str).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    }
+
+    function base64UrlToBuf(b64) {
+      const pad = b64.length % 4 === 0 ? '' : '='.repeat(4 - (b64.length % 4));
+      const str = atob(b64.replace(/-/g, '+').replace(/_/g, '/') + pad);
+      const bytes = new Uint8Array(str.length);
+      for (let i = 0; i < str.length; i++) bytes[i] = str.charCodeAt(i);
+      return bytes.buffer;
+    }
+
+    function hasBiometricEnabledForUser(uid) {
+      try {
+        return Boolean(localStorage.getItem(BIOMETRIC_CRED_KEY) && localStorage.getItem(BIOMETRIC_USER_KEY) === uid);
+      } catch {
+        return false;
+      }
+    }
+
+    function updateBiometricBtnUI() {
+      const btn = document.getElementById('biometricLockBtn');
+      if (!btn || !currentUser) return;
+      const active = hasBiometricEnabledForUser(currentUser.uid);
+      btn.classList.toggle('text-emerald-400', active);
+      btn.classList.toggle('text-slate-400', !active);
+    }
+
+    async function toggleBiometricLock() {
+      if (!currentUser) return;
+      if (hasBiometricEnabledForUser(currentUser.uid)) {
+        try {
+          localStorage.removeItem(BIOMETRIC_CRED_KEY);
+          localStorage.removeItem(BIOMETRIC_USER_KEY);
+        } catch {}
+        updateBiometricBtnUI();
+        showToast('Bloqueio por biometria desativado.');
+        return;
+      }
+
+      if (!window.PublicKeyCredential) {
+        showToast('Use o gerenciador de senhas do celular para Face ID / Digital.');
+        return;
+      }
+
+      try {
+        const challenge = crypto.getRandomValues(new Uint8Array(32));
+        const userIdBytes = new TextEncoder().encode(currentUser.uid);
+        const credential = await navigator.credentials.create({
+          publicKey: {
+            challenge,
+            rp: { name: 'FluxoPro', id: window.location.hostname },
+            user: {
+              id: userIdBytes,
+              name: currentUser.email || 'usuario@fluxopro',
+              displayName: currentUser.displayName || currentUser.email || 'Usuário FluxoPro'
+            },
+            pubKeyCredParams: [
+              { type: 'public-key', alg: -7 },
+              { type: 'public-key', alg: -257 }
+            ],
+            authenticatorSelection: {
+              authenticatorAttachment: 'platform',
+              userVerification: 'required'
+            },
+            timeout: 60000
+          }
+        });
+
+        if (credential) {
+          localStorage.setItem(BIOMETRIC_CRED_KEY, bufToBase64Url(credential.rawId));
+          localStorage.setItem(BIOMETRIC_USER_KEY, currentUser.uid);
+          biometricUnlockedThisSession = true;
+          updateBiometricBtnUI();
+          showToast('Face ID / Digital ativado neste aparelho!');
+        }
+      } catch (err) {
+        console.warn('Biometria não ativada:', err);
+        showToast('Não foi possível ativar biometria neste navegador.');
+      }
+    }
+
+    async function verifyBiometricUnlock() {
+      try {
+        const savedId = localStorage.getItem(BIOMETRIC_CRED_KEY);
+        if (!savedId || !window.PublicKeyCredential) {
+          biometricUnlockedThisSession = true;
+          document.getElementById('biometricGateModal').classList.add('hidden');
+          return;
+        }
+        const challenge = crypto.getRandomValues(new Uint8Array(32));
+        await navigator.credentials.get({
+          publicKey: {
+            challenge,
+            allowCredentials: [{ type: 'public-key', id: base64UrlToBuf(savedId) }],
+            userVerification: 'required',
+            timeout: 60000
+          }
+        });
+        biometricUnlockedThisSession = true;
+        document.getElementById('biometricGateModal').classList.add('hidden');
+        showToast('Desbloqueado!');
+      } catch {
+        showToast('Autenticação biométrica cancelada.');
+      }
+    }
+
+    async function logoutFromBiometricGate() {
+      document.getElementById('biometricGateModal').classList.add('hidden');
+      await logout();
+    }
+
     // ==================== EXPÕE FUNÇÕES PARA OS BOTÕES HTML ====================
     Object.assign(window, {
       toggleTheme,
@@ -2217,6 +2399,9 @@
       handleAuthSubmit,
       handlePasswordReset,
       logout,
+      toggleBiometricLock,
+      verifyBiometricUnlock,
+      logoutFromBiometricGate,
       manualSyncNow,
       switchTab,
       shiftMonth,
@@ -2259,6 +2444,14 @@
     applyTheme();
     setupPWA();
 
+    try {
+      const savedEmail = localStorage.getItem(REMEMBER_EMAIL_KEY);
+      if (savedEmail) {
+        const emailInput = document.getElementById('authEmail');
+        if (emailInput) emailInput.value = savedEmail;
+      }
+    } catch {}
+
     onAuthStateChanged(auth, (user) => {
       document.getElementById('authLoading').classList.add('hidden');
       document.getElementById('authCard').classList.remove('hidden');
@@ -2267,16 +2460,25 @@
         currentUser = user;
         const logoutBtn = document.getElementById('logoutBtn');
         if (logoutBtn) logoutBtn.title = `Sair (${user.email})`;
+        updateBiometricBtnUI();
         document.getElementById('loginScreen').classList.add('hidden');
         document.getElementById('appShell').classList.remove('hidden');
         startUserSync(user);
+
+        if (hasBiometricEnabledForUser(user.uid) && !biometricUnlockedThisSession) {
+          document.getElementById('biometricGateEmail').textContent = user.email || 'Confirme sua biometria';
+          document.getElementById('biometricGateModal').classList.remove('hidden');
+          verifyBiometricUnlock();
+        }
       } else {
         currentUser = null;
+        biometricUnlockedThisSession = false;
         if (unsubscribeUserDoc) {
           unsubscribeUserDoc();
           unsubscribeUserDoc = null;
         }
         appDB = structuredClone(DEFAULT_DB);
+        document.getElementById('biometricGateModal').classList.add('hidden');
         document.getElementById('appShell').classList.add('hidden');
         document.getElementById('loginScreen').classList.remove('hidden');
       }
