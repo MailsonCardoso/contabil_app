@@ -1052,6 +1052,7 @@
     } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
     import {
       initializeFirestore,
+      persistentLocalCache,
       doc,
       setDoc,
       getDoc,
@@ -1073,6 +1074,7 @@
     const firebaseApp = initializeApp(firebaseConfig);
     const auth = getAuth(firebaseApp);
     const db = initializeFirestore(firebaseApp, {
+      localCache: persistentLocalCache(),
       experimentalForceLongPolling: true
     });
 
