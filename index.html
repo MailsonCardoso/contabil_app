@@ -25,9 +25,9 @@
       box-sizing: border-box;
     }
 
-    /* Escala tipográfica aumentada para melhor leitura no celular */
+    /* Escala tipográfica padrão para evitar estouro nos modais */
     html {
-      font-size: 17.5px;
+      font-size: 16px;
     }
 
     body {
@@ -699,55 +699,55 @@
 
   <!-- ==================== MODAL: ADICIONAR / EDITAR LANÇAMENTO ==================== -->
   <div id="addModal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-end justify-center">
-    <div class="w-full max-w-[440px] surface-card rounded-t-3xl p-5 max-h-[92vh] overflow-y-auto anim-slide-up">
-      <div class="w-10 h-1 rounded-full bg-slate-500/40 mx-auto mb-3"></div>
-      <div class="flex items-center justify-between mb-4">
+    <div class="w-full max-w-[440px] surface-card rounded-t-3xl p-4 max-h-[95vh] overflow-y-auto anim-slide-up">
+      <div class="w-10 h-1 rounded-full bg-slate-500/40 mx-auto mb-2"></div>
+      <div class="flex items-center justify-between mb-3">
         <h3 id="modalTitle" class="text-base font-extrabold text-white whitespace-nowrap">Novo Lançamento</h3>
-        <button type="button" onclick="closeAddModal()" class="w-9 h-9 rounded-full bg-white/5 flex items-center justify-center text-slate-400 hover:text-white transition">
+        <button type="button" onclick="closeAddModal()" class="w-8 h-8 rounded-full bg-white/5 flex items-center justify-center text-slate-400 hover:text-white transition">
           <i class="fa-solid fa-xmark text-sm"></i>
         </button>
       </div>
 
-      <form onsubmit="saveTransaction(event)" class="space-y-4">
+      <form onsubmit="saveTransaction(event)" class="space-y-2.5">
         <input type="hidden" id="txEditId" />
 
-        <div class="grid grid-cols-2 gap-2 p-1.5 rounded-2xl bg-[#0b0c12] border border-white/[0.06]">
+        <div class="grid grid-cols-2 gap-1.5 p-1 rounded-2xl bg-[#0b0c12] border border-white/[0.06]">
           <button type="button" id="btnTypeExpense" onclick="setTxType('expense')"
-            class="h-12 rounded-xl text-sm font-bold bg-orange-500 keep-white text-white transition whitespace-nowrap">Despesa</button>
+            class="h-10 rounded-xl text-sm font-bold bg-orange-500 keep-white text-white transition whitespace-nowrap">Despesa</button>
           <button type="button" id="btnTypeIncome" onclick="setTxType('income')"
-            class="h-12 rounded-xl text-sm font-semibold text-slate-400 transition whitespace-nowrap">Receita</button>
+            class="h-10 rounded-xl text-sm font-semibold text-slate-400 transition whitespace-nowrap">Receita</button>
         </div>
 
         <div>
-          <label for="txDesc" class="block text-xs font-bold text-slate-300 mb-1.5 whitespace-nowrap">Descrição</label>
+          <label for="txDesc" class="block text-xs font-bold text-slate-300 mb-1 whitespace-nowrap">Descrição</label>
           <input id="txDesc" type="text" required placeholder="Ex: Supermercado, Luz, Salário..."
-            class="w-full h-12 px-4 rounded-2xl bg-[#0b0c12] border border-white/[0.08] text-base font-medium text-white outline-none focus:border-violet-500" />
+            class="w-full h-10 px-3.5 rounded-2xl bg-[#0b0c12] border border-white/[0.08] text-sm font-medium text-white outline-none focus:border-violet-500" />
         </div>
 
-        <div class="grid grid-cols-2 gap-3">
+        <div class="grid grid-cols-2 gap-2.5">
           <div>
-            <label for="txAmount" class="block text-xs font-bold text-slate-300 mb-1.5 whitespace-nowrap">Valor</label>
+            <label for="txAmount" class="block text-xs font-bold text-slate-300 mb-1 whitespace-nowrap">Valor</label>
             <input id="txAmount" type="text" inputmode="numeric" required placeholder="R$ 0,00"
               oninput="maskCurrencyInput(this)"
-              class="w-full h-12 px-4 rounded-2xl bg-[#0b0c12] border border-white/[0.08] text-base font-bold text-white outline-none focus:border-violet-500" />
+              class="w-full h-10 px-3.5 rounded-2xl bg-[#0b0c12] border border-white/[0.08] text-sm font-bold text-white outline-none focus:border-violet-500" />
           </div>
           <div>
-            <label for="txDate" class="block text-xs font-bold text-slate-300 mb-1.5 whitespace-nowrap">Data</label>
+            <label for="txDate" class="block text-xs font-bold text-slate-300 mb-1 whitespace-nowrap">Data</label>
             <input id="txDate" type="date" required
-              class="w-full h-12 px-3 rounded-2xl bg-[#0b0c12] border border-white/[0.08] text-base font-medium text-white outline-none focus:border-violet-500" />
+              class="w-full h-10 px-3 rounded-2xl bg-[#0b0c12] border border-white/[0.08] text-sm font-medium text-white outline-none focus:border-violet-500" />
           </div>
         </div>
 
-        <div class="grid grid-cols-2 gap-3">
+        <div class="grid grid-cols-2 gap-2.5">
           <div>
-            <label for="txCategory" class="block text-xs font-bold text-slate-300 mb-1.5 whitespace-nowrap">Categoria</label>
+            <label for="txCategory" class="block text-xs font-bold text-slate-300 mb-1 whitespace-nowrap">Categoria</label>
             <select id="txCategory"
-              class="w-full h-12 px-3.5 rounded-2xl bg-[#0b0c12] border border-white/[0.08] text-base font-medium text-white outline-none focus:border-violet-500"></select>
+              class="w-full h-10 px-3 rounded-2xl bg-[#0b0c12] border border-white/[0.08] text-sm font-medium text-white outline-none focus:border-violet-500"></select>
           </div>
           <div>
-            <label for="txMethod" class="block text-xs font-bold text-slate-300 mb-1.5 whitespace-nowrap">Pagamento</label>
+            <label for="txMethod" class="block text-xs font-bold text-slate-300 mb-1 whitespace-nowrap">Pagamento</label>
             <select id="txMethod"
-              class="w-full h-12 px-3.5 rounded-2xl bg-[#0b0c12] border border-white/[0.08] text-base font-medium text-white outline-none focus:border-violet-500">
+              class="w-full h-10 px-3 rounded-2xl bg-[#0b0c12] border border-white/[0.08] text-sm font-medium text-white outline-none focus:border-violet-500">
               <option value="PIX">PIX</option>
               <option value="Crédito">Cartão de Crédito</option>
               <option value="Débito">Cartão de Débito</option>
@@ -757,28 +757,28 @@
           </div>
         </div>
 
-        <div class="grid grid-cols-2 gap-2 p-1.5 rounded-2xl bg-[#0b0c12] border border-white/[0.06]">
+        <div class="grid grid-cols-2 gap-1.5 p-1 rounded-2xl bg-[#0b0c12] border border-white/[0.06]">
           <button type="button" id="btnStatusPaid" onclick="setTxPaid(true)"
-            class="h-12 rounded-xl text-sm font-bold bg-emerald-600 keep-white text-white transition whitespace-nowrap">Pago</button>
+            class="h-10 rounded-xl text-sm font-bold bg-emerald-600 keep-white text-white transition whitespace-nowrap">Pago</button>
           <button type="button" id="btnStatusPending" onclick="setTxPaid(false)"
-            class="h-12 rounded-xl text-sm font-semibold text-slate-400 transition whitespace-nowrap">A pagar</button>
+            class="h-10 rounded-xl text-sm font-semibold text-slate-400 transition whitespace-nowrap">A pagar</button>
         </div>
 
-        <div id="repeatSection" class="rounded-2xl bg-[#0b0c12] border border-white/[0.06] p-3.5 space-y-3">
+        <div id="repeatSection" class="rounded-2xl bg-[#0b0c12] border border-white/[0.06] px-3.5 py-2.5 space-y-2.5">
           <label class="flex items-center justify-between cursor-pointer gap-2">
             <span class="text-sm font-semibold text-slate-200 whitespace-nowrap">Parcelado / Fixo</span>
-            <input id="txRepeatCheck" type="checkbox" onchange="toggleRepeatOptions()" class="w-5 h-5 accent-violet-500 rounded" />
+            <input id="txRepeatCheck" type="checkbox" onchange="toggleRepeatOptions()" class="w-4 h-4 accent-violet-500 rounded" />
           </label>
-          <div id="repeatOptions" class="hidden grid grid-cols-2 gap-3 pt-1">
+          <div id="repeatOptions" class="hidden grid grid-cols-2 gap-2.5 pt-1">
             <div>
-              <label for="txRepeatCount" class="block text-xs font-bold text-slate-300 mb-1.5 whitespace-nowrap">Qtd. meses</label>
+              <label for="txRepeatCount" class="block text-xs font-bold text-slate-300 mb-1 whitespace-nowrap">Qtd. meses</label>
               <input id="txRepeatCount" type="number" min="2" max="24" value="2"
-                class="w-full h-12 px-3.5 rounded-xl bg-[#13141d] border border-white/[0.08] text-base font-bold text-white outline-none" />
+                class="w-full h-10 px-3 rounded-xl bg-[#13141d] border border-white/[0.08] text-sm font-bold text-white outline-none" />
             </div>
             <div>
-              <label for="txRepeatMode" class="block text-xs font-bold text-slate-300 mb-1.5 whitespace-nowrap">Modo do valor</label>
+              <label for="txRepeatMode" class="block text-xs font-bold text-slate-300 mb-1 whitespace-nowrap">Modo do valor</label>
               <select id="txRepeatMode"
-                class="w-full h-12 px-3 rounded-xl bg-[#13141d] border border-white/[0.08] text-base font-medium text-white outline-none">
+                class="w-full h-10 px-2.5 rounded-xl bg-[#13141d] border border-white/[0.08] text-sm font-medium text-white outline-none">
                 <option value="each">Valor por mês</option>
                 <option value="split">Dividir total</option>
               </select>
@@ -787,7 +787,7 @@
         </div>
 
         <button type="submit"
-          class="w-full h-12 rounded-2xl hero-gradient keep-white text-white text-sm font-extrabold shadow-lg shadow-violet-600/20 active:scale-[0.98] transition whitespace-nowrap">
+          class="w-full h-11 rounded-2xl hero-gradient keep-white text-white text-sm font-extrabold shadow-lg shadow-violet-600/20 active:scale-[0.98] transition whitespace-nowrap">
           Salvar Lançamento
         </button>
       </form>
@@ -1901,11 +1901,11 @@
       const btnExp = document.getElementById('btnTypeExpense');
       const btnInc = document.getElementById('btnTypeIncome');
       if (type === 'expense') {
-        btnExp.className = 'h-12 rounded-xl text-sm font-bold bg-orange-500 keep-white text-white transition whitespace-nowrap';
-        btnInc.className = 'h-12 rounded-xl text-sm font-semibold text-slate-400 transition whitespace-nowrap';
+        btnExp.className = 'h-10 rounded-xl text-sm font-bold bg-orange-500 keep-white text-white transition whitespace-nowrap';
+        btnInc.className = 'h-10 rounded-xl text-sm font-semibold text-slate-400 transition whitespace-nowrap';
       } else {
-        btnInc.className = 'h-12 rounded-xl text-sm font-bold bg-blue-600 keep-white text-white transition whitespace-nowrap';
-        btnExp.className = 'h-12 rounded-xl text-sm font-semibold text-slate-400 transition whitespace-nowrap';
+        btnInc.className = 'h-10 rounded-xl text-sm font-bold bg-blue-600 keep-white text-white transition whitespace-nowrap';
+        btnExp.className = 'h-10 rounded-xl text-sm font-semibold text-slate-400 transition whitespace-nowrap';
       }
       updatePaidButtonsLabels();
     }
@@ -1922,11 +1922,11 @@
       const btnPaid = document.getElementById('btnStatusPaid');
       const btnPend = document.getElementById('btnStatusPending');
       if (paid) {
-        btnPaid.className = 'h-12 rounded-xl text-sm font-bold bg-emerald-600 keep-white text-white transition whitespace-nowrap';
-        btnPend.className = 'h-12 rounded-xl text-sm font-semibold text-slate-400 transition whitespace-nowrap';
+        btnPaid.className = 'h-10 rounded-xl text-sm font-bold bg-emerald-600 keep-white text-white transition whitespace-nowrap';
+        btnPend.className = 'h-10 rounded-xl text-sm font-semibold text-slate-400 transition whitespace-nowrap';
       } else {
-        btnPend.className = 'h-12 rounded-xl text-sm font-bold bg-amber-600 keep-white text-white transition whitespace-nowrap';
-        btnPaid.className = 'h-12 rounded-xl text-sm font-semibold text-slate-400 transition whitespace-nowrap';
+        btnPend.className = 'h-10 rounded-xl text-sm font-bold bg-amber-600 keep-white text-white transition whitespace-nowrap';
+        btnPaid.className = 'h-10 rounded-xl text-sm font-semibold text-slate-400 transition whitespace-nowrap';
       }
       updatePaidButtonsLabels();
     }
