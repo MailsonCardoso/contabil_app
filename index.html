@@ -235,42 +235,42 @@
       <div id="authCard" class="hidden surface-card rounded-[28px] p-6 sm:p-7 space-y-5 shadow-2xl">
         <div class="grid grid-cols-2 gap-2 p-1.5 rounded-2xl bg-[#0b0c12] border border-white/[0.06]">
           <button type="button" id="tabAuthLogin" onclick="setAuthMode('login')"
-            class="py-2.5 rounded-xl text-sm font-bold hero-gradient keep-white text-white transition">Entrar</button>
+            class="h-12 rounded-xl text-sm font-bold hero-gradient keep-white text-white transition whitespace-nowrap">Entrar</button>
           <button type="button" id="tabAuthRegister" onclick="setAuthMode('register')"
-            class="py-2.5 rounded-xl text-sm font-semibold text-slate-400 transition">Criar conta</button>
+            class="h-12 rounded-xl text-sm font-semibold text-slate-400 transition whitespace-nowrap">Criar conta</button>
         </div>
 
         <form onsubmit="handleAuthSubmit(event)" class="space-y-4" autocomplete="on">
           <div id="authNameWrap" class="hidden">
-            <label for="authName" class="block text-xs font-bold text-slate-300 mb-1.5">Seu nome</label>
+            <label for="authName" class="block text-xs font-bold text-slate-300 mb-1.5 whitespace-nowrap">Seu nome</label>
             <div class="relative">
               <i class="fa-regular fa-user text-slate-400 text-sm absolute left-4 top-1/2 -translate-y-1/2"></i>
               <input id="authName" name="name" type="text" autocomplete="name" placeholder="Ex: Mailson Cardoso"
-                class="w-full pl-11 pr-4 py-3.5 rounded-2xl bg-[#0b0c12] border border-white/[0.08] text-base font-medium text-white placeholder-slate-500 outline-none focus:border-violet-500 transition" />
+                class="w-full h-12 pl-11 pr-4 rounded-2xl bg-[#0b0c12] border border-white/[0.08] text-base font-medium text-white placeholder-slate-500 outline-none focus:border-violet-500 transition" />
             </div>
           </div>
 
           <div>
-            <label for="authEmail" class="block text-xs font-bold text-slate-300 mb-1.5">E-mail</label>
+            <label for="authEmail" class="block text-xs font-bold text-slate-300 mb-1.5 whitespace-nowrap">E-mail</label>
             <div class="relative">
               <i class="fa-regular fa-envelope text-slate-400 text-sm absolute left-4 top-1/2 -translate-y-1/2"></i>
               <input id="authEmail" name="email" type="email" required autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="seu@email.com"
-                class="w-full pl-11 pr-4 py-3.5 rounded-2xl bg-[#0b0c12] border border-white/[0.08] text-base font-medium text-white placeholder-slate-500 outline-none focus:border-violet-500 transition" />
+                class="w-full h-12 pl-11 pr-4 rounded-2xl bg-[#0b0c12] border border-white/[0.08] text-base font-medium text-white placeholder-slate-500 outline-none focus:border-violet-500 transition" />
             </div>
           </div>
 
           <div>
             <div class="flex items-center justify-between mb-1.5">
-              <label for="authPassword" class="block text-xs font-bold text-slate-300">Senha</label>
+              <label for="authPassword" class="block text-xs font-bold text-slate-300 whitespace-nowrap">Senha</label>
               <button type="button" id="forgotWrap" onclick="handlePasswordReset()"
-                class="text-xs font-semibold text-violet-400 hover:underline">
+                class="text-xs font-semibold text-violet-400 hover:underline whitespace-nowrap">
                 Esqueci minha senha
               </button>
             </div>
             <div class="relative">
               <i class="fa-solid fa-lock text-slate-400 text-sm absolute left-4 top-1/2 -translate-y-1/2"></i>
               <input id="authPassword" name="password" type="password" required minlength="6" autocomplete="current-password" placeholder="Mínimo 6 caracteres"
-                class="w-full pl-11 pr-12 py-3.5 rounded-2xl bg-[#0b0c12] border border-white/[0.08] text-base font-medium text-white placeholder-slate-500 outline-none focus:border-violet-500 transition" />
+                class="w-full h-12 pl-11 pr-12 rounded-2xl bg-[#0b0c12] border border-white/[0.08] text-base font-medium text-white placeholder-slate-500 outline-none focus:border-violet-500 transition" />
               <button type="button" onclick="togglePasswordVisibility()" aria-label="Mostrar ou ocultar senha"
                 class="w-10 h-10 flex items-center justify-center text-slate-300 hover:text-white absolute right-1.5 top-1/2 -translate-y-1/2">
                 <i id="passwordEyeIcon" class="fa-regular fa-eye text-sm"></i>
@@ -288,7 +288,7 @@
           <p id="authFeedback" class="hidden text-xs font-semibold px-1"></p>
 
           <button type="submit" id="authSubmitBtn"
-            class="w-full py-4 rounded-2xl hero-gradient keep-white text-white text-sm font-extrabold shadow-xl shadow-violet-600/25 active:scale-[0.98] transition mt-1">
+            class="w-full h-12 rounded-2xl hero-gradient keep-white text-white text-sm font-extrabold shadow-xl shadow-violet-600/25 active:scale-[0.98] transition mt-1 whitespace-nowrap">
             Entrar
           </button>
         </form>
@@ -296,7 +296,7 @@
 
       <div id="pwaLoginInstallWrap" class="flex justify-center">
         <button type="button" onclick="triggerPWAInstall()"
-          class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full surface-card text-xs font-bold text-violet-400 active:scale-95 transition">
+          class="inline-flex items-center gap-2 px-5 h-11 rounded-full surface-card text-xs font-bold text-violet-400 active:scale-95 transition whitespace-nowrap">
           <i class="fa-solid fa-download text-xs"></i>
           <span>Instalar aplicativo no celular</span>
         </button>
@@ -697,52 +697,52 @@
     <div class="w-full max-w-[440px] surface-card rounded-t-3xl p-5 max-h-[92vh] overflow-y-auto anim-slide-up">
       <div class="w-10 h-1 rounded-full bg-slate-500/40 mx-auto mb-3"></div>
       <div class="flex items-center justify-between mb-4">
-        <h3 id="modalTitle" class="text-sm font-extrabold text-white">Novo Lançamento</h3>
-        <button type="button" onclick="closeAddModal()" class="w-8 h-8 rounded-full bg-white/5 flex items-center justify-center text-slate-400">
-          <i class="fa-solid fa-xmark text-xs"></i>
+        <h3 id="modalTitle" class="text-base font-extrabold text-white whitespace-nowrap">Novo Lançamento</h3>
+        <button type="button" onclick="closeAddModal()" class="w-9 h-9 rounded-full bg-white/5 flex items-center justify-center text-slate-400 hover:text-white transition">
+          <i class="fa-solid fa-xmark text-sm"></i>
         </button>
       </div>
 
-      <form onsubmit="saveTransaction(event)" class="space-y-3.5">
+      <form onsubmit="saveTransaction(event)" class="space-y-4">
         <input type="hidden" id="txEditId" />
 
-        <div class="grid grid-cols-2 gap-2 p-1 rounded-2xl bg-[#0b0c12] border border-white/[0.06]">
+        <div class="grid grid-cols-2 gap-2 p-1.5 rounded-2xl bg-[#0b0c12] border border-white/[0.06]">
           <button type="button" id="btnTypeExpense" onclick="setTxType('expense')"
-            class="py-2 rounded-xl text-xs font-bold bg-orange-500 keep-white text-white transition">Despesa</button>
+            class="h-12 rounded-xl text-sm font-bold bg-orange-500 keep-white text-white transition whitespace-nowrap">Despesa</button>
           <button type="button" id="btnTypeIncome" onclick="setTxType('income')"
-            class="py-2 rounded-xl text-xs font-semibold text-slate-400 transition">Receita</button>
+            class="h-12 rounded-xl text-sm font-semibold text-slate-400 transition whitespace-nowrap">Receita</button>
         </div>
 
         <div>
-          <label class="block text-[11px] font-semibold text-slate-400 mb-1">Descrição</label>
+          <label for="txDesc" class="block text-xs font-bold text-slate-300 mb-1.5 whitespace-nowrap">Descrição</label>
           <input id="txDesc" type="text" required placeholder="Ex: Supermercado, Luz, Salário..."
-            class="w-full px-3.5 py-2.5 rounded-2xl bg-[#0b0c12] border border-white/[0.08] text-xs font-medium text-white outline-none focus:border-violet-500" />
+            class="w-full h-12 px-4 rounded-2xl bg-[#0b0c12] border border-white/[0.08] text-base font-medium text-white outline-none focus:border-violet-500" />
         </div>
 
         <div class="grid grid-cols-2 gap-3">
           <div>
-            <label class="block text-[11px] font-semibold text-slate-400 mb-1">Valor</label>
+            <label for="txAmount" class="block text-xs font-bold text-slate-300 mb-1.5 whitespace-nowrap">Valor</label>
             <input id="txAmount" type="text" inputmode="numeric" required placeholder="R$ 0,00"
               oninput="maskCurrencyInput(this)"
-              class="w-full px-3.5 py-2.5 rounded-2xl bg-[#0b0c12] border border-white/[0.08] text-xs font-bold text-white outline-none focus:border-violet-500" />
+              class="w-full h-12 px-4 rounded-2xl bg-[#0b0c12] border border-white/[0.08] text-base font-bold text-white outline-none focus:border-violet-500" />
           </div>
           <div>
-            <label class="block text-[11px] font-semibold text-slate-400 mb-1">Data</label>
+            <label for="txDate" class="block text-xs font-bold text-slate-300 mb-1.5 whitespace-nowrap">Data</label>
             <input id="txDate" type="date" required
-              class="w-full px-3.5 py-2.5 rounded-2xl bg-[#0b0c12] border border-white/[0.08] text-xs font-medium text-white outline-none focus:border-violet-500" />
+              class="w-full h-12 px-3 rounded-2xl bg-[#0b0c12] border border-white/[0.08] text-base font-medium text-white outline-none focus:border-violet-500" />
           </div>
         </div>
 
         <div class="grid grid-cols-2 gap-3">
           <div>
-            <label class="block text-[11px] font-semibold text-slate-400 mb-1">Categoria</label>
+            <label for="txCategory" class="block text-xs font-bold text-slate-300 mb-1.5 whitespace-nowrap">Categoria</label>
             <select id="txCategory"
-              class="w-full px-3 py-2.5 rounded-2xl bg-[#0b0c12] border border-white/[0.08] text-xs font-medium text-white outline-none focus:border-violet-500"></select>
+              class="w-full h-12 px-3.5 rounded-2xl bg-[#0b0c12] border border-white/[0.08] text-base font-medium text-white outline-none focus:border-violet-500"></select>
           </div>
           <div>
-            <label class="block text-[11px] font-semibold text-slate-400 mb-1">Pagamento</label>
+            <label for="txMethod" class="block text-xs font-bold text-slate-300 mb-1.5 whitespace-nowrap">Pagamento</label>
             <select id="txMethod"
-              class="w-full px-3 py-2.5 rounded-2xl bg-[#0b0c12] border border-white/[0.08] text-xs font-medium text-white outline-none focus:border-violet-500">
+              class="w-full h-12 px-3.5 rounded-2xl bg-[#0b0c12] border border-white/[0.08] text-base font-medium text-white outline-none focus:border-violet-500">
               <option value="PIX">PIX</option>
               <option value="Crédito">Cartão de Crédito</option>
               <option value="Débito">Cartão de Débito</option>
@@ -752,28 +752,28 @@
           </div>
         </div>
 
-        <div class="grid grid-cols-2 gap-2 p-1 rounded-2xl bg-[#0b0c12] border border-white/[0.06]">
+        <div class="grid grid-cols-2 gap-2 p-1.5 rounded-2xl bg-[#0b0c12] border border-white/[0.06]">
           <button type="button" id="btnStatusPaid" onclick="setTxPaid(true)"
-            class="py-2 rounded-xl text-xs font-bold bg-emerald-600 keep-white text-white transition">Pago</button>
+            class="h-12 rounded-xl text-sm font-bold bg-emerald-600 keep-white text-white transition whitespace-nowrap">Pago</button>
           <button type="button" id="btnStatusPending" onclick="setTxPaid(false)"
-            class="py-2 rounded-xl text-xs font-semibold text-slate-400 transition">A pagar</button>
+            class="h-12 rounded-xl text-sm font-semibold text-slate-400 transition whitespace-nowrap">A pagar</button>
         </div>
 
-        <div id="repeatSection" class="rounded-2xl bg-[#0b0c12] border border-white/[0.06] p-3 space-y-2.5">
-          <label class="flex items-center justify-between cursor-pointer">
-            <span class="text-xs font-semibold text-slate-300">Parcelado ou Fixo (repetir meses)</span>
-            <input id="txRepeatCheck" type="checkbox" onchange="toggleRepeatOptions()" class="w-4 h-4 accent-violet-500" />
+        <div id="repeatSection" class="rounded-2xl bg-[#0b0c12] border border-white/[0.06] p-3.5 space-y-3">
+          <label class="flex items-center justify-between cursor-pointer gap-2">
+            <span class="text-sm font-semibold text-slate-200 whitespace-nowrap">Parcelado / Fixo</span>
+            <input id="txRepeatCheck" type="checkbox" onchange="toggleRepeatOptions()" class="w-5 h-5 accent-violet-500 rounded" />
           </label>
-          <div id="repeatOptions" class="hidden grid grid-cols-2 gap-2.5 pt-1">
+          <div id="repeatOptions" class="hidden grid grid-cols-2 gap-3 pt-1">
             <div>
-              <label class="block text-[10px] font-semibold text-slate-400 mb-1">Qtd. meses (2-24)</label>
+              <label for="txRepeatCount" class="block text-xs font-bold text-slate-300 mb-1.5 whitespace-nowrap">Qtd. meses</label>
               <input id="txRepeatCount" type="number" min="2" max="24" value="2"
-                class="w-full px-3 py-2 rounded-xl bg-[#13141d] border border-white/[0.08] text-xs font-bold text-white outline-none" />
+                class="w-full h-12 px-3.5 rounded-xl bg-[#13141d] border border-white/[0.08] text-base font-bold text-white outline-none" />
             </div>
             <div>
-              <label class="block text-[10px] font-semibold text-slate-400 mb-1">Modo do valor</label>
+              <label for="txRepeatMode" class="block text-xs font-bold text-slate-300 mb-1.5 whitespace-nowrap">Modo do valor</label>
               <select id="txRepeatMode"
-                class="w-full px-2.5 py-2 rounded-xl bg-[#13141d] border border-white/[0.08] text-xs font-medium text-white outline-none">
+                class="w-full h-12 px-3 rounded-xl bg-[#13141d] border border-white/[0.08] text-base font-medium text-white outline-none">
                 <option value="each">Valor por mês</option>
                 <option value="split">Dividir total</option>
               </select>
@@ -782,7 +782,7 @@
         </div>
 
         <button type="submit"
-          class="w-full py-3 rounded-2xl hero-gradient keep-white text-white text-xs font-extrabold shadow-lg shadow-violet-600/20 active:scale-[0.98] transition">
+          class="w-full h-12 rounded-2xl hero-gradient keep-white text-white text-sm font-extrabold shadow-lg shadow-violet-600/20 active:scale-[0.98] transition whitespace-nowrap">
           Salvar Lançamento
         </button>
       </form>
@@ -791,19 +791,19 @@
 
   <!-- ==================== MODAL: EXCLUIR LANÇAMENTO ==================== -->
   <div id="deleteModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-5">
-    <div class="w-full max-w-[320px] surface-card rounded-3xl p-5 space-y-4 text-center anim-fade">
+    <div class="w-full max-w-[340px] surface-card rounded-3xl p-5 space-y-4 text-center anim-fade">
       <div class="w-12 h-12 rounded-2xl bg-rose-500/15 text-rose-400 flex items-center justify-center mx-auto text-lg">
         <i class="fa-solid fa-trash-can"></i>
       </div>
       <div>
-        <h3 class="text-sm font-extrabold text-white">Excluir lançamento?</h3>
-        <p id="deleteTxDesc" class="text-xs text-slate-400 mt-1">Esta ação não pode ser desfeita.</p>
+        <h3 class="text-base font-extrabold text-white whitespace-nowrap">Excluir lançamento?</h3>
+        <p id="deleteTxDesc" class="text-sm text-slate-400 mt-1">Esta ação não pode ser desfeita.</p>
       </div>
       <div class="grid grid-cols-2 gap-2.5">
-        <button type="button" onclick="closeDeleteModal()" class="py-2.5 rounded-2xl bg-white/5 text-xs font-bold text-slate-300">
+        <button type="button" onclick="closeDeleteModal()" class="h-12 rounded-2xl bg-white/5 text-sm font-bold text-slate-300 whitespace-nowrap">
           Cancelar
         </button>
-        <button type="button" onclick="executeDeleteTx()" class="py-2.5 rounded-2xl bg-rose-600 keep-white text-white text-xs font-bold">
+        <button type="button" onclick="executeDeleteTx()" class="h-12 rounded-2xl bg-rose-600 keep-white text-white text-sm font-bold whitespace-nowrap">
           Excluir
         </button>
       </div>
@@ -812,33 +812,34 @@
 
   <!-- ==================== MODAL: EDITAR META / CATEGORIA ==================== -->
   <div id="goalModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-5">
-    <div class="w-full max-w-[340px] surface-card rounded-3xl p-5 space-y-4 anim-fade">
+    <div class="w-full max-w-[360px] surface-card rounded-3xl p-5 space-y-4 anim-fade">
       <div class="flex items-center justify-between">
-        <h3 class="text-sm font-extrabold text-white">Editar Categoria</h3>
-        <button type="button" onclick="closeGoalModal()" class="w-7 h-7 rounded-full bg-white/5 flex items-center justify-center text-slate-400">
-          <i class="fa-solid fa-xmark text-xs"></i>
+        <h3 class="text-base font-extrabold text-white whitespace-nowrap">Editar Categoria</h3>
+        <button type="button" onclick="closeGoalModal()" class="w-9 h-9 rounded-full bg-white/5 flex items-center justify-center text-slate-400 hover:text-white">
+          <i class="fa-solid fa-xmark text-sm"></i>
         </button>
       </div>
-      <form onsubmit="saveGoal(event)" class="space-y-3">
+      <form onsubmit="saveGoal(event)" class="space-y-4">
         <input type="hidden" id="goalCatId" />
         <div>
-          <label class="block text-[11px] font-semibold text-slate-400 mb-1">Nome da categoria</label>
+          <label for="goalCatName" class="block text-xs font-bold text-slate-300 mb-1.5 whitespace-nowrap">Nome da categoria</label>
           <input id="goalCatName" type="text" required
-            class="w-full px-3.5 py-2.5 rounded-2xl bg-[#0b0c12] border border-white/[0.08] text-xs font-medium text-white outline-none focus:border-violet-500" />
+            class="w-full h-12 px-4 rounded-2xl bg-[#0b0c12] border border-white/[0.08] text-base font-medium text-white outline-none focus:border-violet-500" />
         </div>
         <div>
-          <label class="block text-[11px] font-semibold text-slate-400 mb-1">Meta mensal (R$ 0,00 = sem limite)</label>
-          <input id="goalBudgetInput" type="text" inputmode="numeric" placeholder="R$ 0,00"
+          <label for="goalBudgetInput" class="block text-xs font-bold text-slate-300 mb-1.5 whitespace-nowrap">Meta mensal</label>
+          <input id="goalBudgetInput" type="text" inputmode="numeric" placeholder="R$ 0,00 (sem limite)"
             oninput="maskCurrencyInput(this)"
-            class="w-full px-3.5 py-2.5 rounded-2xl bg-[#0b0c12] border border-white/[0.08] text-xs font-bold text-white outline-none focus:border-violet-500" />
+            class="w-full h-12 px-4 rounded-2xl bg-[#0b0c12] border border-white/[0.08] text-base font-bold text-white outline-none focus:border-violet-500" />
+          <p class="text-[11px] text-slate-400 mt-1">Deixe R$ 0,00 para não definir limite.</p>
         </div>
-        <div class="flex items-center gap-2 pt-1">
-          <button type="button" onclick="deleteCategory()"
-            class="px-3.5 py-2.5 rounded-2xl bg-rose-500/15 text-rose-400 text-xs font-bold">
+        <div class="flex items-center gap-2.5 pt-1">
+          <button type="button" onclick="deleteCategory()" aria-label="Excluir categoria"
+            class="w-12 h-12 rounded-2xl bg-rose-500/15 text-rose-400 flex items-center justify-center text-sm font-bold shrink-0">
             <i class="fa-solid fa-trash-can"></i>
           </button>
           <button type="submit"
-            class="flex-1 py-2.5 rounded-2xl hero-gradient keep-white text-white text-xs font-bold">
+            class="flex-1 h-12 rounded-2xl hero-gradient keep-white text-white text-sm font-bold whitespace-nowrap">
             Salvar Alterações
           </button>
         </div>
@@ -848,31 +849,31 @@
 
   <!-- ==================== MODAL: NOVA CATEGORIA ==================== -->
   <div id="newCategoryModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-5">
-    <div class="w-full max-w-[340px] surface-card rounded-3xl p-5 space-y-4 anim-fade">
+    <div class="w-full max-w-[360px] surface-card rounded-3xl p-5 space-y-4 anim-fade">
       <div class="flex items-center justify-between">
-        <h3 class="text-sm font-extrabold text-white">Nova Categoria</h3>
-        <button type="button" onclick="closeNewCategoryModal()" class="w-7 h-7 rounded-full bg-white/5 flex items-center justify-center text-slate-400">
-          <i class="fa-solid fa-xmark text-xs"></i>
+        <h3 class="text-base font-extrabold text-white whitespace-nowrap">Nova Categoria</h3>
+        <button type="button" onclick="closeNewCategoryModal()" class="w-9 h-9 rounded-full bg-white/5 flex items-center justify-center text-slate-400 hover:text-white">
+          <i class="fa-solid fa-xmark text-sm"></i>
         </button>
       </div>
-      <form onsubmit="saveNewCategory(event)" class="space-y-3">
+      <form onsubmit="saveNewCategory(event)" class="space-y-4">
         <div>
-          <label class="block text-[11px] font-semibold text-slate-400 mb-1">Nome</label>
+          <label for="newCatName" class="block text-xs font-bold text-slate-300 mb-1.5 whitespace-nowrap">Nome</label>
           <input id="newCatName" type="text" required placeholder="Ex: Casa, Pet, Cartão..."
-            class="w-full px-3.5 py-2.5 rounded-2xl bg-[#0b0c12] border border-white/[0.08] text-xs font-medium text-white outline-none focus:border-violet-500" />
+            class="w-full h-12 px-4 rounded-2xl bg-[#0b0c12] border border-white/[0.08] text-base font-medium text-white outline-none focus:border-violet-500" />
         </div>
         <div>
-          <label class="block text-[11px] font-semibold text-slate-400 mb-1">Meta mensal (opcional)</label>
-          <input id="newCatBudget" type="text" inputmode="numeric" placeholder="R$ 0,00"
+          <label for="newCatBudget" class="block text-xs font-bold text-slate-300 mb-1.5 whitespace-nowrap">Meta mensal</label>
+          <input id="newCatBudget" type="text" inputmode="numeric" placeholder="R$ 0,00 (opcional)"
             oninput="maskCurrencyInput(this)"
-            class="w-full px-3.5 py-2.5 rounded-2xl bg-[#0b0c12] border border-white/[0.08] text-xs font-bold text-white outline-none focus:border-violet-500" />
+            class="w-full h-12 px-4 rounded-2xl bg-[#0b0c12] border border-white/[0.08] text-base font-bold text-white outline-none focus:border-violet-500" />
         </div>
         <div>
-          <label class="block text-[11px] font-semibold text-slate-400 mb-1.5">Cor</label>
+          <label class="block text-xs font-bold text-slate-300 mb-2 whitespace-nowrap">Cor</label>
           <div id="newCatColors" class="flex items-center justify-between gap-2"></div>
         </div>
         <button type="submit"
-          class="w-full py-2.5 rounded-2xl hero-gradient keep-white text-white text-xs font-bold">
+          class="w-full h-12 rounded-2xl hero-gradient keep-white text-white text-sm font-bold whitespace-nowrap">
           Criar Categoria
         </button>
       </form>
@@ -893,8 +894,8 @@
             <p class="text-[11px] text-slate-400">Guia rápido das ferramentas do aplicativo</p>
           </div>
         </div>
-        <button type="button" onclick="closeHelpModal()" class="w-8 h-8 rounded-full bg-white/5 flex items-center justify-center text-slate-400">
-          <i class="fa-solid fa-xmark text-xs"></i>
+        <button type="button" onclick="closeHelpModal()" class="w-9 h-9 rounded-full bg-white/5 flex items-center justify-center text-slate-400">
+          <i class="fa-solid fa-xmark text-sm"></i>
         </button>
       </div>
 
@@ -946,7 +947,7 @@
       </div>
 
       <button type="button" onclick="closeHelpModal()"
-        class="w-full py-3 rounded-2xl hero-gradient keep-white text-white text-xs font-bold mt-3 shrink-0">
+        class="w-full h-12 rounded-2xl hero-gradient keep-white text-white text-sm font-bold mt-3 shrink-0 whitespace-nowrap">
         Entendi
       </button>
     </div>
@@ -966,8 +967,8 @@
             <p class="text-[11px] text-slate-400">Use em tela cheia como app nativo</p>
           </div>
         </div>
-        <button type="button" onclick="closePWAModal()" class="w-8 h-8 rounded-full bg-white/5 flex items-center justify-center text-slate-400">
-          <i class="fa-solid fa-xmark text-xs"></i>
+        <button type="button" onclick="closePWAModal()" class="w-9 h-9 rounded-full bg-white/5 flex items-center justify-center text-slate-400">
+          <i class="fa-solid fa-xmark text-sm"></i>
         </button>
       </div>
 
@@ -990,7 +991,7 @@
       </div>
 
       <button type="button" onclick="closePWAModal()"
-        class="w-full py-3 rounded-2xl hero-gradient keep-white text-white text-xs font-bold">
+        class="w-full h-12 rounded-2xl hero-gradient keep-white text-white text-sm font-bold whitespace-nowrap">
         Entendi
       </button>
     </div>
@@ -1010,8 +1011,8 @@
             <p id="accountUserEmail" class="text-xs text-slate-400 truncate">usuario@email.com</p>
           </div>
         </div>
-        <button type="button" onclick="closeAccountModal()" class="w-8 h-8 rounded-full bg-white/5 flex items-center justify-center text-slate-400">
-          <i class="fa-solid fa-xmark text-xs"></i>
+        <button type="button" onclick="closeAccountModal()" class="w-9 h-9 rounded-full bg-white/5 flex items-center justify-center text-slate-400">
+          <i class="fa-solid fa-xmark text-sm"></i>
         </button>
       </div>
 
@@ -1024,12 +1025,12 @@
 
       <div class="grid grid-cols-2 gap-2.5 pt-1">
         <button type="button" onclick="closeAccountModal()"
-          class="py-3 rounded-2xl bg-white/5 text-xs font-bold text-slate-300">
+          class="h-12 rounded-2xl bg-white/5 text-sm font-bold text-slate-300 whitespace-nowrap">
           Fechar
         </button>
         <button type="button" onclick="closeAccountModal(); logout();"
-          class="py-3 rounded-2xl bg-rose-600 keep-white text-white text-xs font-bold flex items-center justify-center gap-1.5">
-          <i class="fa-solid fa-right-from-bracket text-[11px]"></i>
+          class="h-12 rounded-2xl bg-rose-600 keep-white text-white text-sm font-bold flex items-center justify-center gap-1.5 whitespace-nowrap">
+          <i class="fa-solid fa-right-from-bracket text-xs"></i>
           <span>Sair da conta</span>
         </button>
       </div>
@@ -1283,11 +1284,11 @@
       const tabLogin = document.getElementById('tabAuthLogin');
       const tabReg = document.getElementById('tabAuthRegister');
       if (isReg) {
-        tabReg.className = 'py-2.5 rounded-xl text-sm font-bold hero-gradient keep-white text-white transition';
-        tabLogin.className = 'py-2.5 rounded-xl text-sm font-semibold text-slate-400 transition';
+        tabReg.className = 'h-12 rounded-xl text-sm font-bold hero-gradient keep-white text-white transition whitespace-nowrap';
+        tabLogin.className = 'h-12 rounded-xl text-sm font-semibold text-slate-400 transition whitespace-nowrap';
       } else {
-        tabLogin.className = 'py-2.5 rounded-xl text-sm font-bold hero-gradient keep-white text-white transition';
-        tabReg.className = 'py-2.5 rounded-xl text-sm font-semibold text-slate-400 transition';
+        tabLogin.className = 'h-12 rounded-xl text-sm font-bold hero-gradient keep-white text-white transition whitespace-nowrap';
+        tabReg.className = 'h-12 rounded-xl text-sm font-semibold text-slate-400 transition whitespace-nowrap';
       }
     }
 
@@ -1895,11 +1896,11 @@
       const btnExp = document.getElementById('btnTypeExpense');
       const btnInc = document.getElementById('btnTypeIncome');
       if (type === 'expense') {
-        btnExp.className = 'py-2 rounded-xl text-xs font-bold bg-orange-500 keep-white text-white transition';
-        btnInc.className = 'py-2 rounded-xl text-xs font-semibold text-slate-400 transition';
+        btnExp.className = 'h-12 rounded-xl text-sm font-bold bg-orange-500 keep-white text-white transition whitespace-nowrap';
+        btnInc.className = 'h-12 rounded-xl text-sm font-semibold text-slate-400 transition whitespace-nowrap';
       } else {
-        btnInc.className = 'py-2 rounded-xl text-xs font-bold bg-blue-600 keep-white text-white transition';
-        btnExp.className = 'py-2 rounded-xl text-xs font-semibold text-slate-400 transition';
+        btnInc.className = 'h-12 rounded-xl text-sm font-bold bg-blue-600 keep-white text-white transition whitespace-nowrap';
+        btnExp.className = 'h-12 rounded-xl text-sm font-semibold text-slate-400 transition whitespace-nowrap';
       }
       updatePaidButtonsLabels();
     }
@@ -1916,11 +1917,11 @@
       const btnPaid = document.getElementById('btnStatusPaid');
       const btnPend = document.getElementById('btnStatusPending');
       if (paid) {
-        btnPaid.className = 'py-2 rounded-xl text-xs font-bold bg-emerald-600 keep-white text-white transition';
-        btnPend.className = 'py-2 rounded-xl text-xs font-semibold text-slate-400 transition';
+        btnPaid.className = 'h-12 rounded-xl text-sm font-bold bg-emerald-600 keep-white text-white transition whitespace-nowrap';
+        btnPend.className = 'h-12 rounded-xl text-sm font-semibold text-slate-400 transition whitespace-nowrap';
       } else {
-        btnPend.className = 'py-2 rounded-xl text-xs font-bold bg-amber-600 keep-white text-white transition';
-        btnPaid.className = 'py-2 rounded-xl text-xs font-semibold text-slate-400 transition';
+        btnPend.className = 'h-12 rounded-xl text-sm font-bold bg-amber-600 keep-white text-white transition whitespace-nowrap';
+        btnPaid.className = 'h-12 rounded-xl text-sm font-semibold text-slate-400 transition whitespace-nowrap';
       }
       updatePaidButtonsLabels();
     }
