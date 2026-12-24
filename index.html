@@ -329,6 +329,12 @@
 
         <!-- Ações do Topo -->
         <div class="flex items-center gap-2 shrink-0">
+          <button type="button" id="syncBadgeBtn" onclick="manualCloudRefresh()" title="Atualizar dados da nuvem"
+            class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full bg-[#191b26] border border-white/[0.14] text-[10px] font-bold text-slate-200 active:scale-95 transition">
+            <span id="syncDot" class="w-2 h-2 rounded-full bg-emerald-400"></span>
+            <span id="syncLabel">Nuvem</span>
+          </button>
+
           <button type="button" id="pwaInstallBtn" onclick="triggerPWAInstall()" title="Instalar aplicativo"
             class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full hero-gradient keep-white text-white text-[11px] font-bold active:scale-95 transition shadow-sm">
             <i class="fa-solid fa-download text-[11px]"></i>
@@ -1431,63 +1437,25 @@
     }
 
     function setSyncStatus(state, text) {
-      // Sincronização silenciosa em segundo plano
+      const dot = document.getElementById('syncDot');
+      const label = document.getElementById('syncLabel');
+      if (!dot || !label) return;
+      label.textContent = text;
+      const colors = {
+        ok: 'bg-emerald-400',
+        syncing: 'bg-amber-400 animate-pulse',
+        error: 'bg-rose-500'
+      };
+      dot.className = `w-2 h-2 rounded-full ${colors[state] || colors.ok}`;
     }
 
-    function withTimeout(promise, ms = 10000) {
-      return Promise.race([
-        promise,
-        new Promise((_, reject) => setTimeout(() => reject({ code: 'timeout', message: 'Tempo esgotado ao conectar ao Firestore' }), ms))
-      ]);
-    }
-
-    async function startUserSync(user) {
-      if (unsubscribeUserDoc) unsubscribeUserDoc();
-      setSyncStatus('syncing', 'Conectando');
-
-      const cached = loadLocalBackup(user.uid);
-      if (cached) {
-        appDB = {
-          categorias: Array.isArray(cached.categorias) && cached.categorias.length ? cached.categorias : structuredClone(DEFAULT_DB.categorias),
-          lancamentos: Array.isArray(cached.lancamentos) ? cached.lancamentos : []
-        };
-        renderAll();
-      }
-
-      const userRef = doc(db, 'usuarios', user.uid);
-
+    async function manualCloudRefresh() {
+      if (!currentUser) return;
+      setSyncStatus('syncing', 'Atualizando');
       try {
-        const initialSnap = await withTimeout(getDoc(userRef), 10000);
-        if (initialSnap.exists()) {
-          const data = initialSnap.data();
-          const cloudTx = Array.isArray(data.lancamentos) ? data.lancamentos : [];
-          if (cloudTx.length === 0 && appDB.lancamentos.length > 0) {
-            await saveToCloud();
-          } else {
-            appDB = {
-              categorias: Array.isArray(data.categorias) && data.categorias.length
-                ? data.categorias
-                : structuredClone(DEFAULT_DB.categorias),
-              lancamentos: cloudTx
-            };
-            saveLocalBackup(user.uid);
-            renderAll();
-          }
-          setSyncStatus('ok', 'Nuvem');
-        } else {
-          if (!cached) appDB = structuredClone(DEFAULT_DB);
-          renderAll();
-          await saveToCloud();
-        }
-      } catch (err) {
-        console.error('Erro leitura inicial Firestore:', err);
-        setSyncStatus('error', 'Erro nuvem');
-      }
-
-      unsubscribeUserDoc = onSnapshot(
-        userRef,
-        (snap) => {
-          if (!snap.exists()) return;
+        const userRef = doc(db, 'usuarios', currentUser.uid);
+        const snap = await withTimeout(getDoc(userRef), 10000);
+        if (snap.exists()) {
           const data = snap.data();
           appDB = {
             categorias: Array.isArray(data.categorias) && data.categorias.length
@@ -1495,36 +1463,15 @@
               : structuredClone(DEFAULT_DB.categorias),
             lancamentos: Array.isArray(data.lancamentos) ? data.lancamentos : []
           };
-          saveLocalBackup(user.uid);
+          saveLocalBackup(currentUser.uid);
           renderAll();
-          setSyncStatus('ok', 'Nuvem');
-        },
-        (err) => {
-          console.error('Erro Firestore onSnapshot:', err);
-          setSyncStatus('error', 'Erro nuvem');
         }
-      );
-    }
-
-    async function saveToCloud() {
-      if (!currentUser) return false;
-      saveLocalBackup(currentUser.uid);
-      setSyncStatus('syncing', 'Salvando');
-      try {
-        const userRef = doc(db, 'usuarios', currentUser.uid);
-        await withTimeout(setDoc(userRef, {
-          nome: currentUser.displayName || '',
-          email: currentUser.email || '',
-          categorias: appDB.categorias,
-          lancamentos: appDB.lancamentos,
-          atualizadoEm: new Date().toISOString()
-        }, { merge: true }), 10000);
         setSyncStatus('ok', 'Nuvem');
-        return true;
+        showToast('Dados atualizados da nuvem!');
       } catch (err) {
-        console.error('Erro ao salvar no Firestore:', err);
-        setSyncStatus('error', 'Erro nuvem');
-        return false;
+        console.error('Erro ao atualizar Firestore:', err);
+        setSyncStatus('error', 'Offline');
+        showToast('Sem conexão com a nuvem no momento.');
       }
     }
 
@@ -2466,6 +2413,7 @@
 
     // ==================== EXPÕE FUNÇÕES PARA OS BOTÕES HTML ====================
     Object.assign(window, {
+      manualCloudRefresh,
       toggleTheme,
       togglePasswordVisibility,
       openHelpModal,
